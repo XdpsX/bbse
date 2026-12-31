@@ -3,10 +3,14 @@ package io.github.xdpsx.bbse.product.service.impl;
 import io.github.xdpsx.bbse.product.dto.request.CreateOptionGroupRequest;
 import io.github.xdpsx.bbse.product.dto.request.CreateProductRequest;
 import io.github.xdpsx.bbse.product.dto.request.CreateVariantsRequest;
+import io.github.xdpsx.bbse.product.dto.request.UpdateProductRequest;
 import io.github.xdpsx.bbse.product.dto.response.OptionGroupResponse;
+import io.github.xdpsx.bbse.product.dto.response.PageResponse;
 import io.github.xdpsx.bbse.product.dto.response.ProductResponse;
+import io.github.xdpsx.bbse.product.dto.response.ProductSummaryResponse;
 import io.github.xdpsx.bbse.product.dto.response.StorefrontProductResponse;
 import io.github.xdpsx.bbse.product.dto.response.VariantResponse;
+import io.github.xdpsx.bbse.product.dto.response.VariantSummaryResponse;
 import io.github.xdpsx.bbse.product.exception.ApiException;
 import io.github.xdpsx.bbse.product.exception.ErrorCode;
 import io.github.xdpsx.bbse.product.model.Product;
@@ -16,12 +20,14 @@ import io.github.xdpsx.bbse.product.model.ProductVariant;
 import io.github.xdpsx.bbse.product.repository.ProductRepository;
 import io.github.xdpsx.bbse.product.repository.ProductVariantRepository;
 import io.github.xdpsx.bbse.product.service.ProductService;
+import io.github.xdpsx.bbse.product.util.RichText;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,15 +42,31 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse create(CreateProductRequest request) {
         if (productRepository.existsBySlug(request.slug())) {
-            throw new ApiException(ErrorCode.SLUG_ALREADY_EXISTS, Map.of("slug", request.slug()));
+            throw slugAlreadyExists(request.slug());
         }
         Product product = new Product(
                 request.name().strip(),
                 request.slug(),
-                blankToNull(request.description()),
+                RichText.clean(request.description()),
                 blankToNull(request.seoTitle()),
                 blankToNull(request.seoDescription()));
         return ProductResponse.from(productRepository.saveAndFlush(product));
+    }
+
+    @Override
+    public ProductResponse update(Long productId, UpdateProductRequest request) {
+        Product product = findForUpdate(productId);
+        if (productRepository.existsBySlugAndIdNot(request.slug(), productId)) {
+            throw slugAlreadyExists(request.slug());
+        }
+        product.updateDetails(
+                request.name().strip(),
+                request.slug(),
+                RichText.clean(request.description()),
+                blankToNull(request.seoTitle()),
+                blankToNull(request.seoDescription()));
+        productRepository.flush();
+        return ProductResponse.from(product);
     }
 
     @Override
@@ -83,12 +105,27 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void publish(Long productId) {
-        find(productId).publish();
+        findForUpdate(productId).publish();
     }
 
     @Override
     public void unpublish(Long productId) {
-        find(productId).unpublish();
+        findForUpdate(productId).unpublish();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ProductSummaryResponse> list(String name, int page, int size) {
+        return PageResponse.from(
+                productRepository.findSummariesByNameContaining(name.strip(), PageRequest.of(page, size)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<VariantSummaryResponse> listVariants(String search, int page, int size) {
+        return PageResponse.from(variantRepository
+                .findBySkuOrProductNameContaining(search.strip(), PageRequest.of(page, size))
+                .map(VariantSummaryResponse::from));
     }
 
     @Override
@@ -115,6 +152,10 @@ public class ProductServiceImpl implements ProductService {
 
     private static ApiException productNotFound(Long productId) {
         return new ApiException(ErrorCode.PRODUCT_NOT_FOUND, Map.of("id", productId));
+    }
+
+    private static ApiException slugAlreadyExists(String slug) {
+        return new ApiException(ErrorCode.SLUG_ALREADY_EXISTS, Map.of("slug", slug));
     }
 
     private static String normalizeSku(String sku) {

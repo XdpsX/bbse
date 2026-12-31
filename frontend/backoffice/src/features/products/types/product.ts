@@ -1,0 +1,63 @@
+export type ProductStatus = 'DRAFT' | 'PUBLISHED'
+
+export type ProductSummary = {
+  id: number
+  name: string
+  slug: string
+  status: ProductStatus
+  variantCount: number
+  minPriceVnd: number | null
+  maxPriceVnd: number | null
+  updatedAt: string
+}
+
+export type OptionGroup = {
+  id: number
+  name: string
+  options: { id: number; name: string }[]
+}
+
+export type Variant = {
+  id: number
+  sku: string
+  priceVnd: number
+  optionIds: number[]
+}
+
+export type VariantSummary = {
+  id: number
+  sku: string
+  priceVnd: number
+  optionNames: string[]
+  productId: number
+  productName: string
+  productStatus: ProductStatus
+  updatedAt: string
+}
+
+export type Product = {
+  id: number
+  name: string
+  slug: string
+  /** HTML that the API has made safe to show. */
+  description: string | null
+  status: ProductStatus
+  seoTitle: string | null
+  seoDescription: string | null
+  createdAt: string
+  updatedAt: string
+  optionGroups: OptionGroup[]
+  variants: Variant[]
+}
+
+/** What the admin types in the product form. Empty texts are stored as null. */
+export type ProductDetails = {
+  name: string
+  slug: string
+  description: string
+  seoTitle: string
+  seoDescription: string
+}
+
+export type NewOptionGroup = { name: string; options: string[] }
+export type NewVariant = Omit<Variant, 'id'>

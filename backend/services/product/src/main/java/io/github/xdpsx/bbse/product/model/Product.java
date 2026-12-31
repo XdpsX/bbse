@@ -73,6 +73,11 @@ public class Product {
     private List<ProductVariant> variants = new ArrayList<>();
 
     public Product(String name, String slug, String description, String seoTitle, String seoDescription) {
+        updateDetails(name, slug, description, seoTitle, seoDescription);
+    }
+
+    public void updateDetails(
+            String name, String slug, String description, String seoTitle, String seoDescription) {
         this.name = name;
         this.slug = slug;
         this.description = description;

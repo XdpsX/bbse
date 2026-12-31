@@ -25,6 +25,25 @@ jobs:
         working-directory: backend
         run: ./mvnw -B verify
 
+  backoffice-verify:
+    name: Backoffice verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend/backoffice
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/backoffice/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
   gitleaks:
     name: Gitleaks
     runs-on: ubuntu-latest

@@ -3,17 +3,27 @@ package io.github.xdpsx.bbse.product.service;
 import io.github.xdpsx.bbse.product.dto.request.CreateOptionGroupRequest;
 import io.github.xdpsx.bbse.product.dto.request.CreateProductRequest;
 import io.github.xdpsx.bbse.product.dto.request.CreateVariantsRequest;
+import io.github.xdpsx.bbse.product.dto.request.UpdateProductRequest;
 import io.github.xdpsx.bbse.product.dto.response.OptionGroupResponse;
+import io.github.xdpsx.bbse.product.dto.response.PageResponse;
 import io.github.xdpsx.bbse.product.dto.response.ProductResponse;
+import io.github.xdpsx.bbse.product.dto.response.ProductSummaryResponse;
 import io.github.xdpsx.bbse.product.dto.response.StorefrontProductResponse;
 import io.github.xdpsx.bbse.product.dto.response.VariantResponse;
+import io.github.xdpsx.bbse.product.dto.response.VariantSummaryResponse;
 import java.util.List;
 
 /** Manages products together with their options and variants. */
 public interface ProductService {
 
-    /** Creates a draft without options or variants. The slug must not be taken. */
+    /**
+     * Creates a draft without options or variants. The slug must not be taken.
+     * The description is HTML, and only basic formatting is kept.
+     */
     ProductResponse create(CreateProductRequest request);
+
+    /** Replaces the name, slug, description and SEO texts. No other product may use the slug. */
+    ProductResponse update(Long productId, UpdateProductRequest request);
 
     /**
      * Adds a kind of choice, such as colour, with its options.
@@ -32,6 +42,12 @@ public interface ProductService {
 
     /** Turns a product back into a draft. Does nothing if it already is one. */
     void unpublish(Long productId);
+
+    /** Lists products in any status, newest first. An empty name matches every product. */
+    PageResponse<ProductSummaryResponse> list(String name, int page, int size);
+
+    /** Lists the variants of all products, newest first. Finds text in the SKU or the product name. */
+    PageResponse<VariantSummaryResponse> listVariants(String search, int page, int size);
 
     /** Returns a product in any status, for the admin. */
     ProductResponse get(Long productId);

@@ -26,6 +26,7 @@
         <!-- Tests do not run main(), which sets the same zone for the application. -->
         <argLine>-Duser.timezone=UTC</argLine>
         <springdoc.version>3.3.1</springdoc.version>
+        <jsoup.version>1.24.1</jsoup.version>
         <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <checkstyle.version>14.6.0</checkstyle.version>

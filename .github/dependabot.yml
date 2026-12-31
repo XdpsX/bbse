@@ -15,3 +15,11 @@ updates:
     groups:
       github-actions:
         patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /frontend/backoffice
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]

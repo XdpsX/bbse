@@ -8,6 +8,7 @@ Java Microservice Project for Learning
 | --- | --- |
 | `backend/` | Maven build: parent POM, wrapper and shared build configuration |
 | `backend/services/` | Spring Boot applications |
+| `frontend/backoffice/` | Admin UI: React, Vite, Tailwind CSS |
 | `compose.yaml` | Infrastructure for local development |
 
 ## Getting started
@@ -30,6 +31,19 @@ PostgreSQL listens on port 5433. Copy `.env.example` to `.env` to change the por
 Tests start their own temporary PostgreSQL, so `verify` needs Docker but not `docker compose`.
 
 The admin API has no authentication yet. The service only accepts connections from this machine.
+
+### Admin UI
+
+Requires Node.js 24. Start the product service first, then in another terminal:
+
+```powershell
+cd frontend\backoffice
+npm install
+npm run dev
+```
+
+Open http://localhost:5180. Requests to `/api` are forwarded to the product service on port 8080.
+Checks: `npm run lint`, `npm test`, `npm run build`.
 
 ## References
 

@@ -5,6 +5,7 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -68,6 +69,42 @@ class ProductApiIT {
                 .andExpect(jsonPath("$.variants[3].priceVnd").value(160000))
                 .andExpect(jsonPath("$.variants[3].optionIds[0]").value(colours.get(1)))
                 .andExpect(jsonPath("$.variants[3].optionIds[1]").value(sizes.get(1)));
+    }
+
+    @Test
+    void updatesDetailsAndKeepsTheRest() throws Exception {
+        long mug = createProduct("Mug", "mug");
+        addVariants(mug, variant("MUG", 50000)).andExpect(status().isCreated());
+        postJson("/backoffice/products/" + mug + "/publish", "").andExpect(status().isNoContent());
+
+        putJson("/backoffice/products/" + mug,
+                "{\"name\":\" Big mug \",\"slug\":\"big-mug\","
+                        + "\"description\":\"<p>Holds 500 ml</p><script>x()</script>\",\"seoTitle\":\" \"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Big mug"))
+                .andExpect(jsonPath("$.description").value("<p>Holds 500 ml</p>"))
+                .andExpect(jsonPath("$.seoTitle").isEmpty())
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.variants.length()").value(1));
+
+        expectStorefront("mug", 404);
+        expectStorefront("big-mug", 200);
+    }
+
+    @Test
+    void rejectsInvalidUpdates() throws Exception {
+        createProduct("Cup", "cup");
+        long mug = createProduct("Mug", "mug");
+
+        putJson("/backoffice/products/" + mug, "{\"name\":\"Mug 2\",\"slug\":\"mug\"}").andExpect(status().isOk());
+        putJson("/backoffice/products/" + mug, "{\"name\":\"Mug\",\"slug\":\"cup\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SLUG_ALREADY_EXISTS"));
+        putJson("/backoffice/products/" + mug, "{\"name\":\" \",\"slug\":\"mug\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
+        putJson("/backoffice/products/0", "{\"name\":\"Mug\",\"slug\":\"other\"}")
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -192,6 +229,65 @@ class ProductApiIT {
     }
 
     @Test
+    void listsProductsNewestFirst() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        List<Integer> sizes = addOptionGroup(shirt, "Size", "S", "M");
+        addVariants(shirt, variant("S", 150000, sizes.get(0)), variant("M", 160000, sizes.get(1)))
+                .andExpect(status().isCreated());
+        createProduct("Mug", "mug");
+        createProduct("100% cotton shirt", "cotton-shirt");
+
+        mockMvc.perform(get("/backoffice/products?size=2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[1].name").value("Mug"))
+                .andExpect(jsonPath("$.items[1].variantCount").value(0))
+                .andExpect(jsonPath("$.items[1].minPriceVnd").isEmpty());
+        mockMvc.perform(get("/backoffice/products?name=T-SHIRT"))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].variantCount").value(2))
+                .andExpect(jsonPath("$.items[0].minPriceVnd").value(150000))
+                .andExpect(jsonPath("$.items[0].maxPriceVnd").value(160000));
+        mockMvc.perform(get("/backoffice/products").param("name", "%"))
+                .andExpect(jsonPath("$.totalItems").value(1));
+        mockMvc.perform(get("/backoffice/products?size=101"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void listsVariantsOfEveryProduct() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        List<Integer> colours = addOptionGroup(shirt, "Colour", "Red", "Blue");
+        List<Integer> sizes = addOptionGroup(shirt, "Size", "S", "M");
+        addVariants(shirt,
+                variant("A-1", 150000, sizes.get(1), colours.get(0)),
+                variant("A-2", 160000, sizes.get(0), colours.get(1)))
+                .andExpect(status().isCreated());
+        addVariants(createProduct("Mug", "mug"), variant("MUG", 50000)).andExpect(status().isCreated());
+
+        mockMvc.perform(get("/backoffice/product-variants?size=2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(3))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].sku").value("MUG"))
+                .andExpect(jsonPath("$.items[0].optionNames").isEmpty())
+                .andExpect(jsonPath("$.items[1].sku").value("A-2"));
+        mockMvc.perform(get("/backoffice/product-variants?search=a-1"))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].optionNames[0]").value("Red"))
+                .andExpect(jsonPath("$.items[0].optionNames[1]").value("M"))
+                .andExpect(jsonPath("$.items[0].priceVnd").value(150000))
+                .andExpect(jsonPath("$.items[0].productId").value(shirt))
+                .andExpect(jsonPath("$.items[0].productName").value("T-shirt"))
+                .andExpect(jsonPath("$.items[0].productStatus").value("DRAFT"));
+        mockMvc.perform(get("/backoffice/product-variants?search=SHIRT"))
+                .andExpect(jsonPath("$.totalItems").value(2));
+    }
+
+    @Test
     void springErrorsAlsoHaveACode() throws Exception {
         postJson("/backoffice/products", "{")
                 .andExpect(status().isBadRequest())
@@ -249,6 +345,10 @@ class ProductApiIT {
 
     private ResultActions expectStorefront(String slug, int expectedStatus) throws Exception {
         return mockMvc.perform(get("/storefront/products/{slug}", slug)).andExpect(status().is(expectedStatus));
+    }
+
+    private ResultActions putJson(String path, String body) throws Exception {
+        return mockMvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private ResultActions postJson(String path, String body) throws Exception {
