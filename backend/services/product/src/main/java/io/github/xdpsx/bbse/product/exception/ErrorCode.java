@@ -21,12 +21,25 @@ public enum ErrorCode {
     MULTIPLE_OPTIONS_IN_GROUP(HttpStatus.BAD_REQUEST, "The variant chooses several options from one group"),
 
     PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "Product not found"),
+    VARIANT_NOT_FOUND(HttpStatus.NOT_FOUND, "Variant not found"),
+    OPTION_GROUP_NOT_FOUND(HttpStatus.NOT_FOUND, "Option group not found"),
+    OPTION_NOT_FOUND(HttpStatus.NOT_FOUND, "Option not found"),
+    CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "Category not found"),
+    BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "Brand not found"),
 
     SLUG_ALREADY_EXISTS(HttpStatus.CONFLICT, "Slug already exists"),
     SKU_ALREADY_EXISTS(HttpStatus.CONFLICT, "SKU already exists"),
     OPTION_GROUP_ALREADY_EXISTS(HttpStatus.CONFLICT, "Option group already exists"),
+    OPTION_ALREADY_EXISTS(HttpStatus.CONFLICT, "Option already exists"),
     VARIANT_OPTIONS_ALREADY_EXIST(HttpStatus.CONFLICT, "Another variant already has these options"),
-    PRODUCT_HAS_VARIANTS(HttpStatus.CONFLICT, "Option groups cannot be added once the product has variants"),
+    PRODUCT_HAS_VARIANTS(HttpStatus.CONFLICT, "Option groups cannot change while the product has variants"),
+    OPTION_IN_USE(HttpStatus.CONFLICT, "Some variants use this option"),
+    LAST_OPTION_IN_GROUP(HttpStatus.CONFLICT, "An option group needs at least one option"),
+    LAST_VARIANT_ON_SALE(HttpStatus.CONFLICT, "A published product needs at least one variant"),
+    CATEGORY_CYCLE(HttpStatus.CONFLICT, "A category cannot be under itself"),
+    CATEGORY_HAS_CHILDREN(HttpStatus.CONFLICT, "The category has categories below it"),
+    CATEGORY_IN_USE(HttpStatus.CONFLICT, "Some products use this category"),
+    BRAND_IN_USE(HttpStatus.CONFLICT, "Some products use this brand"),
 
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
 

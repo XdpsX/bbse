@@ -9,6 +9,8 @@ public record ProductSummaryResponse(
         String name,
         String slug,
         ProductStatus status,
+        String categoryName,
+        String brandName,
         long variantCount,
         Long minPriceVnd,
         Long maxPriceVnd,

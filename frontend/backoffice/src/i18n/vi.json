@@ -5,12 +5,19 @@
     "retry": "Thử lại",
     "loading": "Đang tải…",
     "notFound": "Không tìm thấy trang",
-    "catalog": "Danh mục hàng",
+    "catalog": "Hàng hóa",
     "backoffice": "Trang quản trị",
     "toggleSidebar": "Ẩn hoặc hiện menu",
     "back": "Quay lại",
     "notFoundHint": "Kiểm tra lại đường dẫn, hoặc chọn một mục ở menu.",
-    "productVariants": "Biến thể sản phẩm"
+    "productVariants": "Biến thể sản phẩm",
+    "categories": "Danh mục",
+    "brands": "Thương hiệu",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "moreActions": "Thao tác khác",
+    "editItem": "Sửa {{name}}",
+    "deleteItem": "Xóa {{name}}"
   },
   "header": {
     "search": "Tìm kiếm…",
@@ -59,8 +66,12 @@
     "noMatch": "Không có kết quả nào khớp \"{{search}}\".",
     "noPrice": "Chưa có",
     "refresh": "Tải lại",
-    "clearSearch": "Xóa từ khóa",
-    "createFirst": "Thêm sản phẩm đầu tiên"
+    "clearSearch": "Bỏ tìm kiếm và bộ lọc",
+    "createFirst": "Thêm sản phẩm đầu tiên",
+    "anyStatus": "Mọi trạng thái",
+    "anyCategory": "Mọi danh mục",
+    "anyBrand": "Mọi thương hiệu",
+    "noMatchFilter": "Không có kết quả nào khớp bộ lọc."
   },
   "status": {
     "DRAFT": "Bản nháp",
@@ -75,7 +86,8 @@
     "seoHint": "Để trống thì dùng tên và mô tả sản phẩm.",
     "editSlug": "Tự nhập đường dẫn",
     "lockSlug": "Khóa đường dẫn",
-    "regenerateSlug": "Tạo lại đường dẫn từ tên"
+    "regenerateSlug": "Tạo lại đường dẫn từ tên",
+    "classification": "Phân loại"
   },
   "pagination": {
     "label": "Phân trang",
@@ -84,12 +96,15 @@
     "previous": "Trang trước",
     "next": "Trang sau"
   },
-  "product": {
+  "fields": {
     "name": "Tên",
     "slug": "Đường dẫn (slug)",
     "description": "Mô tả",
     "seoTitle": "Tiêu đề SEO",
-    "seoDescription": "Mô tả SEO"
+    "seoDescription": "Mô tả SEO",
+    "category": "Danh mục",
+    "brand": "Thương hiệu",
+    "none": "Không chọn"
   },
   "detail": {
     "publish": "Đăng bán",
@@ -102,7 +117,7 @@
     "title": "Lựa chọn",
     "hint": "Các loại lựa chọn như màu, size. Mỗi sản phẩm có tối đa {{max}} loại.",
     "none": "Sản phẩm này không có lựa chọn.",
-    "locked": "Không thể thêm lựa chọn khi sản phẩm đã có biến thể.",
+    "locked": "Sản phẩm đã có biến thể nên không thể thêm hoặc xóa loại lựa chọn. Vẫn thêm được giá trị mới.",
     "add": "Thêm lựa chọn",
     "name": "Tên",
     "namePlaceholder": "Ví dụ: Màu",
@@ -112,7 +127,11 @@
     "duplicate": "\"{{name}}\" đã có trong danh sách",
     "valuesRequired": "Thêm ít nhất một giá trị",
     "save": "Lưu",
-    "saved": "Đã thêm lựa chọn"
+    "saved": "Đã thêm lựa chọn",
+    "rename": "Đổi tên",
+    "renameTitle": "Đổi tên \"{{name}}\"",
+    "addValue": "Thêm giá trị",
+    "addValueTitle": "Thêm giá trị cho \"{{name}}\""
   },
   "variants": {
     "title": "Biến thể",
@@ -139,7 +158,32 @@
     "search": "Tìm theo SKU hoặc tên sản phẩm",
     "empty": "Chưa có biến thể nào.",
     "product": "Sản phẩm",
-    "openProducts": "Chọn sản phẩm để thêm biến thể"
+    "openProducts": "Chọn sản phẩm để thêm biến thể",
+    "editTitle": "Sửa {{name}}"
+  },
+  "delete": {
+    "action": "Xóa",
+    "question": "Xóa \"{{name}}\"?",
+    "permanent": "Không thể khôi phục sau khi xóa.",
+    "withVariants_one": "{{count}} biến thể cũng bị xóa.",
+    "withVariants_other": "{{count}} biến thể cũng bị xóa.",
+    "done": "Đã xóa \"{{name}}\""
+  },
+  "categories": {
+    "new": "Thêm danh mục",
+    "empty": "Chưa có danh mục nào.",
+    "created": "Đã tạo danh mục",
+    "updated": "Đã cập nhật danh mục",
+    "parent": "Danh mục cha",
+    "parentHint": "Đổi danh mục cha thì các danh mục con đi theo.",
+    "top": "Không có (cấp cao nhất)",
+    "seoHint": "Để trống thì dùng tên danh mục."
+  },
+  "brands": {
+    "new": "Thêm thương hiệu",
+    "empty": "Chưa có thương hiệu nào.",
+    "created": "Đã tạo thương hiệu",
+    "updated": "Đã cập nhật thương hiệu"
   },
   "validation": {
     "NOT_BLANK": "Không được để trống",
@@ -172,9 +216,26 @@
     "TOO_MANY_OPTION_GROUPS": "Sản phẩm đã đủ số loại lựa chọn.",
     "OPTION_GROUP_ALREADY_EXISTS": "Sản phẩm đã có loại lựa chọn này.",
     "OPTION_GROUP_ALREADY_EXISTS_params": "\"{{name}}\" đã có rồi.",
-    "PRODUCT_HAS_VARIANTS": "Không thể thêm lựa chọn khi sản phẩm đã có biến thể.",
+    "PRODUCT_HAS_VARIANTS": "Không thể thêm hoặc xóa loại lựa chọn khi sản phẩm đã có biến thể.",
     "OPTION_REQUIRED": "Có biến thể thiếu lựa chọn.",
     "OPTION_NOT_IN_PRODUCT": "Có lựa chọn không thuộc sản phẩm này.",
-    "MULTIPLE_OPTIONS_IN_GROUP": "Có biến thể chọn hai giá trị của cùng một loại."
+    "MULTIPLE_OPTIONS_IN_GROUP": "Có biến thể chọn hai giá trị của cùng một loại.",
+    "VARIANT_NOT_FOUND": "Biến thể này không còn tồn tại.",
+    "OPTION_GROUP_NOT_FOUND": "Loại lựa chọn này không còn tồn tại.",
+    "OPTION_NOT_FOUND": "Giá trị này không còn tồn tại.",
+    "CATEGORY_NOT_FOUND": "Danh mục này không tồn tại.",
+    "BRAND_NOT_FOUND": "Thương hiệu này không tồn tại.",
+    "OPTION_ALREADY_EXISTS": "Giá trị này đã có rồi.",
+    "OPTION_ALREADY_EXISTS_params": "\"{{name}}\" đã có rồi.",
+    "OPTION_IN_USE": "Còn biến thể dùng giá trị này. Hãy xóa các biến thể đó trước.",
+    "OPTION_IN_USE_params": "Còn {{count}} biến thể dùng giá trị này. Hãy xóa các biến thể đó trước.",
+    "LAST_OPTION_IN_GROUP": "Phải còn ít nhất một giá trị. Nếu không cần nữa, hãy xóa cả loại lựa chọn.",
+    "LAST_VARIANT_ON_SALE": "Sản phẩm đang bán phải còn ít nhất một biến thể. Hãy gỡ bán trước.",
+    "CATEGORY_CYCLE": "Không thể đặt danh mục vào chính nó hoặc vào danh mục con của nó.",
+    "CATEGORY_HAS_CHILDREN": "Danh mục này còn danh mục con. Hãy chuyển hoặc xóa chúng trước.",
+    "CATEGORY_IN_USE": "Còn sản phẩm thuộc danh mục này. Hãy chuyển chúng sang danh mục khác trước.",
+    "CATEGORY_IN_USE_params": "Còn {{count}} sản phẩm thuộc danh mục này. Hãy chuyển chúng sang danh mục khác trước.",
+    "BRAND_IN_USE": "Còn sản phẩm thuộc thương hiệu này. Hãy đổi thương hiệu của chúng trước.",
+    "BRAND_IN_USE_params": "Còn {{count}} sản phẩm thuộc thương hiệu này. Hãy đổi thương hiệu của chúng trước."
   }
 }

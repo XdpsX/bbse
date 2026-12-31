@@ -31,6 +31,10 @@ export function put<T>(path: string, body: unknown): Promise<T> {
   return send<T>('PUT', path, body)
 }
 
+export function del(path: string): Promise<void> {
+  return request<void>(path, { method: 'DELETE' })
+}
+
 function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   return request<T>(path, {
     method,

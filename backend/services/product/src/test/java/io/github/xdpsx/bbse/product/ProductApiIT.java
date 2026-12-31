@@ -1,48 +1,19 @@
 package io.github.xdpsx.bbse.product;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
-class ProductApiIT {
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private JdbcTemplate jdbc;
-
-    @BeforeEach
-    void clearProducts() {
-        jdbc.execute("TRUNCATE product CASCADE");
-    }
+class ProductApiIT extends ApiTestSupport {
 
     @Test
     void createsShirtWithFourVariants() throws Exception {
@@ -165,6 +136,109 @@ class ProductApiIT {
                     () -> addVariantStatus(start, first),
                     () -> addVariantStatus(start, second))).containsExactlyInAnyOrder(201, 409);
         }
+    }
+
+    @Test
+    void editsAndDeletesVariants() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        List<Integer> sizes = addOptionGroup(shirt, "Size", "S", "M");
+        List<Integer> variants = JsonPath.read(
+                addVariants(shirt, variant("S", 1, sizes.get(0)), variant("M", 1, sizes.get(1)))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(),
+                "$[*].id");
+        String first = "/backoffice/products/" + shirt + "/variants/" + variants.get(0);
+        String second = "/backoffice/products/" + shirt + "/variants/" + variants.get(1);
+        long mug = createProduct("Mug", "mug");
+
+        putJson(first, "{\"sku\":\" new-s \",\"priceVnd\":90000}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sku").value("NEW-S"))
+                .andExpect(jsonPath("$.priceVnd").value(90000))
+                .andExpect(jsonPath("$.optionIds[0]").value(sizes.get(0)));
+        putJson(first, "{\"sku\":\"m\",\"priceVnd\":1}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SKU_ALREADY_EXISTS"))
+                .andExpect(jsonPath("$.params.skus[0]").value("M"));
+        putJson(first, "{\"sku\":\"S\",\"priceVnd\":-1}").andExpect(status().isBadRequest());
+        deletePath("/backoffice/products/" + mug + "/variants/" + variants.get(0))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("VARIANT_NOT_FOUND"));
+
+        postJson("/backoffice/products/" + shirt + "/publish", "").andExpect(status().isNoContent());
+        deletePath(first).andExpect(status().isNoContent());
+        deletePath(second)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("LAST_VARIANT_ON_SALE"));
+        expectStorefront("t-shirt", 200).andExpect(jsonPath("$.variants.length()").value(1));
+
+        postJson("/backoffice/products/" + shirt + "/unpublish", "").andExpect(status().isNoContent());
+        deletePath(second).andExpect(status().isNoContent());
+        addVariants(mug, variant("NEW-S", 1)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void editsAndDeletesOptions() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        List<Integer> sizes = addOptionGroup(shirt, "Size", "S", "M");
+        int group = jdbc.queryForObject("SELECT id FROM product_option_group", Integer.class);
+        String groupPath = "/backoffice/products/" + shirt + "/option-groups/" + group;
+        addVariants(shirt, variant("S", 1, sizes.get(0))).andExpect(status().isCreated());
+
+        putJson(groupPath, "{\"name\":\" Fit \"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Fit"));
+        putJson(groupPath + "/options/" + sizes.get(0), "{\"name\":\"Small\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.options[0].name").value("Small"));
+        putJson(groupPath + "/options/" + sizes.get(0), "{\"name\":\"m\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("OPTION_ALREADY_EXISTS"));
+        deletePath(groupPath + "/options/" + sizes.get(0))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("OPTION_IN_USE"))
+                .andExpect(jsonPath("$.params.count").value(1));
+        deletePath(groupPath)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PRODUCT_HAS_VARIANTS"));
+
+        deletePath(groupPath + "/options/" + sizes.get(1)).andExpect(status().isNoContent());
+        postJson(groupPath + "/options", "{\"name\":\"XL\"}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.options[1].id").isNumber())
+                .andExpect(jsonPath("$.options[1].name").value("XL"));
+        mockMvc.perform(get("/backoffice/products/{id}", shirt))
+                .andExpect(jsonPath("$.optionGroups[0].name").value("Fit"))
+                .andExpect(jsonPath("$.optionGroups[0].options[*].name").value(contains("Small", "XL")))
+                .andExpect(jsonPath("$.variants.length()").value(1));
+        deletePath("/backoffice/products/" + shirt + "/option-groups/0")
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("OPTION_GROUP_NOT_FOUND"));
+    }
+
+    @Test
+    void deletesOptionGroupBeforeThereAreVariants() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        addOptionGroup(shirt, "Size", "S", "M");
+        int group = jdbc.queryForObject("SELECT id FROM product_option_group", Integer.class);
+
+        deletePath("/backoffice/products/" + shirt + "/option-groups/" + group).andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_option", Long.class)).isZero();
+        addVariants(shirt, variant("SHIRT", 1)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void deletesProductWithEverythingInIt() throws Exception {
+        long shirt = createProduct("T-shirt", "t-shirt");
+        List<Integer> sizes = addOptionGroup(shirt, "Size", "S", "M");
+        addVariants(shirt, variant("S", 1, sizes.get(0)), variant("M", 1, sizes.get(1)))
+                .andExpect(status().isCreated());
+
+        deletePath("/backoffice/products/" + shirt).andExpect(status().isNoContent());
+
+        deletePath("/backoffice/products/" + shirt).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM product_option_group", Long.class)).isZero();
+        addVariants(createProduct("T-shirt", "t-shirt"), variant("S", 1)).andExpect(status().isCreated());
     }
 
     @Test
@@ -304,54 +378,12 @@ class ProductApiIT {
                 .andExpect(jsonPath("$.paths['/backoffice/products/{id}/variants']").exists());
     }
 
-    private long createProduct(String name, String slug) throws Exception {
-        ResultActions result = postJson(
-                "/backoffice/products", "{\"name\":\"%s\",\"slug\":\"%s\"}".formatted(name, slug));
-        String body = result.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-        int id = JsonPath.read(body, "$.id");
-        result.andExpect(header().string("Location", endsWith("/backoffice/products/" + id)));
-        return id;
-    }
-
-    private List<Integer> addOptionGroup(long productId, String name, String... options) throws Exception {
-        String body = postJson("/backoffice/products/" + productId + "/option-groups",
-                "{\"name\":\"%s\",\"options\":[\"%s\"]}".formatted(name, String.join("\",\"", options)))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.options[*].id");
-    }
-
-    private ResultActions addVariants(long productId, String... variants) throws Exception {
-        return postJson("/backoffice/products/" + productId + "/variants",
-                "{\"variants\":[%s]}".formatted(String.join(",", variants)));
-    }
-
-    private static String variant(String sku, long priceVnd, Integer... optionIds) {
-        return "{\"sku\":\"%s\",\"priceVnd\":%d,\"optionIds\":%s}".formatted(sku, priceVnd, List.of(optionIds));
-    }
-
     private int addVariantStatus(CyclicBarrier start, long productId) throws Exception {
         start.await();
         return addVariants(productId, variant("SAME", 1)).andReturn().getResponse().getStatus();
     }
 
-    private static List<Integer> runTogether(Callable<Integer> one, Callable<Integer> two) throws Exception {
-        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
-            Future<Integer> first = executor.submit(one);
-            Future<Integer> second = executor.submit(two);
-            return List.of(first.get(), second.get());
-        }
-    }
-
     private ResultActions expectStorefront(String slug, int expectedStatus) throws Exception {
         return mockMvc.perform(get("/storefront/products/{slug}", slug)).andExpect(status().is(expectedStatus));
-    }
-
-    private ResultActions putJson(String path, String body) throws Exception {
-        return mockMvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(body));
-    }
-
-    private ResultActions postJson(String path, String body) throws Exception {
-        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body));
     }
 }

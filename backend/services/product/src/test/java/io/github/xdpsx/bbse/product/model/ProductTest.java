@@ -108,6 +108,33 @@ class ProductTest {
         assertFails(ErrorCode.PRODUCT_HAS_VARIANTS, () -> shirt.addOptionGroup("Material", List.of("Cotton")));
     }
 
+    @Test
+    void newOptionGoesLastAfterAnotherWasRemoved() {
+        ProductOptionGroup size = shirt.getOptionGroups().getLast();
+        shirt.removeOption(20L, SMALL);
+        shirt.addOption(20L, "L");
+
+        assertThat(size.getOptions()).extracting(ProductOption::getPosition).containsExactly(1, 2);
+    }
+
+    @Test
+    void keepsAtLeastOneOptionInAGroup() {
+        shirt.removeOption(20L, SMALL);
+
+        assertFails(ErrorCode.LAST_OPTION_IN_GROUP, () -> shirt.removeOption(20L, MEDIUM));
+        assertFails(ErrorCode.OPTION_NOT_FOUND, () -> shirt.removeOption(20L, RED));
+    }
+
+    @Test
+    void renamesToTheSameNameInAnotherCase() {
+        shirt.renameOptionGroup(10L, "COLOUR");
+        shirt.renameOption(10L, RED, "RED");
+
+        assertThat(shirt.getOptionGroups().getFirst().getName()).isEqualTo("COLOUR");
+        assertFails(ErrorCode.OPTION_GROUP_ALREADY_EXISTS, () -> shirt.renameOptionGroup(10L, "size"));
+        assertFails(ErrorCode.OPTION_ALREADY_EXISTS, () -> shirt.addOption(10L, "blue"));
+    }
+
     private static void assertFails(ErrorCode code, ThrowingCallable action) {
         assertThatThrownBy(action)
                 .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getCode()).isEqualTo(code));

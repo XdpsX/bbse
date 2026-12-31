@@ -2,6 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from '@/components/layout/app-layout'
 import { Page } from '@/components/layout/page'
+import { BrandCreatePage } from '@/features/brands/pages/brand-create-page'
+import { BrandDetailPage } from '@/features/brands/pages/brand-detail-page'
+import { BrandListPage } from '@/features/brands/pages/brand-list-page'
+import { CategoryCreatePage } from '@/features/categories/pages/category-create-page'
+import { CategoryDetailPage } from '@/features/categories/pages/category-detail-page'
+import { CategoryListPage } from '@/features/categories/pages/category-list-page'
 import { ManageVariantsPage } from '@/features/products/pages/manage-variants-page'
 import { ProductCreatePage } from '@/features/products/pages/product-create-page'
 import { ProductDetailPage } from '@/features/products/pages/product-detail-page'
@@ -19,6 +25,12 @@ export function App() {
         <Route path="products/:id" element={<ProductDetailPage />} />
         <Route path="products/:id/variants" element={<ManageVariantsPage />} />
         <Route path="product-variants" element={<VariantListPage />} />
+        <Route path="categories" element={<CategoryListPage />} />
+        <Route path="categories/new" element={<CategoryCreatePage />} />
+        <Route path="categories/:id" element={<CategoryDetailPage />} />
+        <Route path="brands" element={<BrandListPage />} />
+        <Route path="brands/new" element={<BrandCreatePage />} />
+        <Route path="brands/:id" element={<BrandDetailPage />} />
         <Route path="*" element={<Page title={t('app.notFound')}>{t('app.notFoundHint')}</Page>} />
       </Route>
     </Routes>

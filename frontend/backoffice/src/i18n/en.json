@@ -10,7 +10,14 @@
     "toggleSidebar": "Toggle sidebar",
     "back": "Back",
     "notFoundHint": "Check the address, or choose a page from the menu.",
-    "productVariants": "Product variants"
+    "productVariants": "Product variants",
+    "categories": "Categories",
+    "brands": "Brands",
+    "save": "Save",
+    "cancel": "Cancel",
+    "moreActions": "More actions",
+    "editItem": "Edit {{name}}",
+    "deleteItem": "Delete {{name}}"
   },
   "header": {
     "search": "Search…",
@@ -59,8 +66,12 @@
     "noMatch": "Nothing matches \"{{search}}\".",
     "noPrice": "Not set",
     "refresh": "Refresh",
-    "clearSearch": "Clear search",
-    "createFirst": "Create your first product"
+    "clearSearch": "Clear search and filters",
+    "createFirst": "Create your first product",
+    "anyStatus": "Any status",
+    "anyCategory": "Any category",
+    "anyBrand": "Any brand",
+    "noMatchFilter": "Nothing matches these filters."
   },
   "status": {
     "DRAFT": "Draft",
@@ -75,7 +86,8 @@
     "seoHint": "Leave empty to use the product name and description.",
     "editSlug": "Edit slug",
     "lockSlug": "Lock slug",
-    "regenerateSlug": "Generate the slug from the name again"
+    "regenerateSlug": "Generate the slug from the name again",
+    "classification": "Classification"
   },
   "pagination": {
     "label": "Pagination",
@@ -84,12 +96,15 @@
     "previous": "Previous page",
     "next": "Next page"
   },
-  "product": {
+  "fields": {
     "name": "Name",
     "slug": "Slug",
     "description": "Description",
     "seoTitle": "SEO title",
-    "seoDescription": "SEO description"
+    "seoDescription": "SEO description",
+    "category": "Category",
+    "brand": "Brand",
+    "none": "None"
   },
   "detail": {
     "publish": "Publish",
@@ -102,7 +117,7 @@
     "title": "Options",
     "hint": "Kinds of choice such as colour or size. A product can have up to {{max}}.",
     "none": "This product has no options.",
-    "locked": "Options cannot be added once the product has variants.",
+    "locked": "The product has variants, so kinds of choice cannot be added or deleted. New values can.",
     "add": "Add options",
     "name": "Name",
     "namePlaceholder": "For example: Colour",
@@ -112,7 +127,11 @@
     "duplicate": "\"{{name}}\" is already in the list",
     "valuesRequired": "Add at least one value",
     "save": "Save",
-    "saved": "Options added"
+    "saved": "Options added",
+    "rename": "Rename",
+    "renameTitle": "Rename \"{{name}}\"",
+    "addValue": "Add value",
+    "addValueTitle": "Add a value to \"{{name}}\""
   },
   "variants": {
     "title": "Variants",
@@ -139,7 +158,32 @@
     "search": "Search by SKU or product name",
     "empty": "No variants yet.",
     "product": "Product",
-    "openProducts": "Choose a product to add variants"
+    "openProducts": "Choose a product to add variants",
+    "editTitle": "Edit {{name}}"
+  },
+  "delete": {
+    "action": "Delete",
+    "question": "Delete \"{{name}}\"?",
+    "permanent": "This cannot be undone.",
+    "withVariants_one": "Its {{count}} variant is deleted too.",
+    "withVariants_other": "Its {{count}} variants are deleted too.",
+    "done": "\"{{name}}\" deleted"
+  },
+  "categories": {
+    "new": "New category",
+    "empty": "No categories yet.",
+    "created": "Category created",
+    "updated": "Category updated",
+    "parent": "Parent category",
+    "parentHint": "Categories below this one move with it.",
+    "top": "None (top level)",
+    "seoHint": "Leave empty to use the category name."
+  },
+  "brands": {
+    "new": "New brand",
+    "empty": "No brands yet.",
+    "created": "Brand created",
+    "updated": "Brand updated"
   },
   "validation": {
     "NOT_BLANK": "Required",
@@ -172,9 +216,26 @@
     "TOO_MANY_OPTION_GROUPS": "This product has reached the option limit.",
     "OPTION_GROUP_ALREADY_EXISTS": "This product already has these options.",
     "OPTION_GROUP_ALREADY_EXISTS_params": "\"{{name}}\" already exists.",
-    "PRODUCT_HAS_VARIANTS": "Options cannot be added once the product has variants.",
+    "PRODUCT_HAS_VARIANTS": "Kinds of choice cannot be added or deleted while the product has variants.",
     "OPTION_REQUIRED": "A variant is missing an option.",
     "OPTION_NOT_IN_PRODUCT": "An option does not belong to this product.",
-    "MULTIPLE_OPTIONS_IN_GROUP": "A variant has two values of the same option."
+    "MULTIPLE_OPTIONS_IN_GROUP": "A variant has two values of the same option.",
+    "VARIANT_NOT_FOUND": "This variant no longer exists.",
+    "OPTION_GROUP_NOT_FOUND": "These options no longer exist.",
+    "OPTION_NOT_FOUND": "This value no longer exists.",
+    "CATEGORY_NOT_FOUND": "This category does not exist.",
+    "BRAND_NOT_FOUND": "This brand does not exist.",
+    "OPTION_ALREADY_EXISTS": "This value already exists.",
+    "OPTION_ALREADY_EXISTS_params": "\"{{name}}\" already exists.",
+    "OPTION_IN_USE": "Some variants use this value. Delete them first.",
+    "OPTION_IN_USE_params": "Variants using this value: {{count}}. Delete them first.",
+    "LAST_OPTION_IN_GROUP": "At least one value must stay. Delete the whole option instead.",
+    "LAST_VARIANT_ON_SALE": "A published product needs at least one variant. Unpublish it first.",
+    "CATEGORY_CYCLE": "A category cannot go under itself or under a category below it.",
+    "CATEGORY_HAS_CHILDREN": "This category has categories below it. Move or delete them first.",
+    "CATEGORY_IN_USE": "Some products are in this category. Move them first.",
+    "CATEGORY_IN_USE_params": "Products in this category: {{count}}. Move them first.",
+    "BRAND_IN_USE": "Some products have this brand. Change them first.",
+    "BRAND_IN_USE_params": "Products with this brand: {{count}}. Change them first."
   }
 }

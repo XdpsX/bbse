@@ -29,6 +29,7 @@ On Linux or macOS, use `./mvnw` instead of `.\mvnw.cmd`.
 
 PostgreSQL listens on port 5433. Copy `.env.example` to `.env` to change the port or credentials.
 Tests start their own temporary PostgreSQL, so `verify` needs Docker but not `docker compose`.
+It also writes a coverage report to `services/product/target/site/jacoco/index.html`.
 
 The admin API has no authentication yet. The service only accepts connections from this machine.
 

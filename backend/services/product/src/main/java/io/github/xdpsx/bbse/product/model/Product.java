@@ -7,9 +7,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -50,6 +53,14 @@ public class Product {
     @Column(nullable = false)
     private ProductStatus status = ProductStatus.DRAFT;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "brand_id")
+    private Brand brand;
+
     @Column(name = "seo_title")
     private String seoTitle;
 
@@ -64,11 +75,11 @@ public class Product {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")
     private List<ProductOptionGroup> optionGroups = new ArrayList<>();
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
     private List<ProductVariant> variants = new ArrayList<>();
 
@@ -85,19 +96,78 @@ public class Product {
         this.seoDescription = seoDescription;
     }
 
+    /** Files the product under a category and a brand. Either can be null. */
+    public void classify(Category newCategory, Brand newBrand) {
+        this.category = newCategory;
+        this.brand = newBrand;
+    }
+
     public ProductOptionGroup addOptionGroup(String groupName, List<String> optionNames) {
-        if (!variants.isEmpty()) {
-            throw new ApiException(ErrorCode.PRODUCT_HAS_VARIANTS);
-        }
+        rejectGroupChangeWithVariants();
         if (optionGroups.size() >= MAX_OPTION_GROUPS) {
             throw new ApiException(ErrorCode.TOO_MANY_OPTION_GROUPS, Map.of("max", MAX_OPTION_GROUPS));
         }
-        if (optionGroups.stream().anyMatch(group -> group.getName().equalsIgnoreCase(groupName))) {
-            throw new ApiException(ErrorCode.OPTION_GROUP_ALREADY_EXISTS, Map.of("name", groupName));
-        }
-        ProductOptionGroup group = new ProductOptionGroup(this, groupName, optionGroups.size(), optionNames);
+        rejectTakenGroupName(groupName, null);
+        // Deleted groups leave gaps, so counting them could repeat a position.
+        int position = optionGroups.isEmpty() ? 0 : optionGroups.getLast().getPosition() + 1;
+        ProductOptionGroup group = new ProductOptionGroup(this, groupName, position, optionNames);
         optionGroups.add(group);
         return group;
+    }
+
+    public ProductOptionGroup renameOptionGroup(Long groupId, String groupName) {
+        ProductOptionGroup group = findOptionGroup(groupId);
+        rejectTakenGroupName(groupName, group);
+        group.setName(groupName);
+        return group;
+    }
+
+    public void removeOptionGroup(Long groupId) {
+        ProductOptionGroup group = findOptionGroup(groupId);
+        rejectGroupChangeWithVariants();
+        optionGroups.remove(group);
+    }
+
+    public ProductOptionGroup addOption(Long groupId, String optionName) {
+        ProductOptionGroup group = findOptionGroup(groupId);
+        group.addOption(optionName);
+        return group;
+    }
+
+    public ProductOptionGroup renameOption(Long groupId, Long optionId, String optionName) {
+        ProductOptionGroup group = findOptionGroup(groupId);
+        group.renameOption(optionId, optionName);
+        return group;
+    }
+
+    public void removeOption(Long groupId, Long optionId) {
+        ProductOptionGroup group = findOptionGroup(groupId);
+        long variantCount = variants.stream().filter(variant -> variant.getOptionIds().contains(optionId)).count();
+        if (variantCount > 0) {
+            throw new ApiException(ErrorCode.OPTION_IN_USE, Map.of("count", variantCount));
+        }
+        group.removeOption(optionId);
+    }
+
+    private ProductOptionGroup findOptionGroup(Long groupId) {
+        return optionGroups.stream()
+                .filter(group -> group.getId().equals(groupId))
+                .findFirst()
+                .orElseThrow(() -> new ApiException(ErrorCode.OPTION_GROUP_NOT_FOUND, Map.of("id", groupId)));
+    }
+
+    /** Every variant has one option from every group, so another set of groups would make them all wrong. */
+    private void rejectGroupChangeWithVariants() {
+        if (!variants.isEmpty()) {
+            throw new ApiException(ErrorCode.PRODUCT_HAS_VARIANTS);
+        }
+    }
+
+    private void rejectTakenGroupName(String groupName, ProductOptionGroup renamed) {
+        if (optionGroups.stream()
+                .anyMatch(group -> group != renamed && group.getName().equalsIgnoreCase(groupName))) {
+            throw new ApiException(ErrorCode.OPTION_GROUP_ALREADY_EXISTS, Map.of("name", groupName));
+        }
     }
 
     public ProductVariant addVariant(String sku, long priceVnd, List<Long> optionIds) {
@@ -109,6 +179,27 @@ public class Product {
         }
         variants.add(variant);
         return variant;
+    }
+
+    public ProductVariant updateVariant(Long variantId, String sku, long priceVnd) {
+        ProductVariant variant = findVariant(variantId);
+        variant.updateDetails(sku, priceVnd);
+        return variant;
+    }
+
+    public void removeVariant(Long variantId) {
+        ProductVariant variant = findVariant(variantId);
+        if (status == ProductStatus.PUBLISHED && variants.size() == 1) {
+            throw new ApiException(ErrorCode.LAST_VARIANT_ON_SALE);
+        }
+        variants.remove(variant);
+    }
+
+    private ProductVariant findVariant(Long variantId) {
+        return variants.stream()
+                .filter(variant -> variant.getId().equals(variantId))
+                .findFirst()
+                .orElseThrow(() -> new ApiException(ErrorCode.VARIANT_NOT_FOUND, Map.of("id", variantId)));
     }
 
     /** Requires exactly one option from every group of this product. */

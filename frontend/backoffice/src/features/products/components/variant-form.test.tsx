@@ -12,6 +12,8 @@ const shirt: Product = {
   slug: 't-shirt',
   description: null,
   status: 'DRAFT',
+  category: null,
+  brand: null,
   seoTitle: null,
   seoDescription: null,
   createdAt: '2026-01-01T00:00:00Z',

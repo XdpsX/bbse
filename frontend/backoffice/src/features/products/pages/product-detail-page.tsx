@@ -1,36 +1,41 @@
 import { SettingsIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/error-alert'
 import { Page, PageBlock, PageColumns } from '@/components/layout/page'
+import { PageLoading } from '@/components/page-loading'
+import { PageMenu } from '@/components/page-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { OptionGroupDialog } from '../components/option-group-dialog'
+import { ProductClassification } from '../components/product-classification'
 import { ProductFields } from '../components/product-fields'
-import { ProductLoading } from '../components/product-loading'
 import { PublishSwitch } from '../components/publish-switch'
 import { VariantSetup } from '../components/variant-setup'
 import { VariantTable } from '../components/variant-table'
 import { useProductForm } from '../hooks/use-product-form'
-import { useProduct, useUpdateProduct } from '../hooks/use-products'
+import { useDeleteProduct, useProduct, useUpdateProduct } from '../hooks/use-products'
 import type { Product, ProductDetails } from '../types/product'
 
 const FORM_ID = 'product-form'
 
 export function ProductDetailPage() {
+  const { t } = useTranslation()
   const { id = '' } = useParams()
   const { data: product, error, refetch } = useProduct(id)
 
-  if (error || !product) return <ProductLoading error={error} onRetry={refetch} />
+  if (error || !product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
   return <ProductDetail key={product.id} product={product} />
 }
 
 function ProductDetail({ product }: { product: Product }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const updateProduct = useUpdateProduct(product.id)
-  const { form, showServerErrors, markSaved } = useProductForm(product)
+  const deleteProduct = useDeleteProduct(product.id)
+  const { form, showErrors, markSaved } = useProductForm(product)
   const { optionGroups, variants } = product
 
   async function submit(details: ProductDetails) {
@@ -38,7 +43,7 @@ function ProductDetail({ product }: { product: Product }) {
       markSaved(await updateProduct.mutateAsync(details))
       toast.success(t('form.updated'))
     } catch (error) {
-      showServerErrors(error)
+      showErrors(error)
     }
   }
 
@@ -52,6 +57,12 @@ function ProductDetail({ product }: { product: Product }) {
           <Button type="submit" form={FORM_ID} disabled={!form.formState.isDirty || updateProduct.isPending}>
             {t('form.update')}
           </Button>
+          <PageMenu
+            name={product.name}
+            warning={variants.length > 0 ? t('delete.withVariants', { count: variants.length }) : undefined}
+            onDelete={() => deleteProduct.mutateAsync()}
+            onDeleted={() => navigate('/products', { replace: true })}
+          />
         </>
       }
     >
@@ -85,20 +96,23 @@ function ProductDetail({ product }: { product: Product }) {
           </>
         }
         side={
-          optionGroups.length > 0 && (
-            <PageBlock title={t('options.title')}>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {optionGroups.map((group) => (
-                  <Badge key={group.id} variant="secondary">
-                    {group.name}
-                  </Badge>
-                ))}
-              </div>
-              <div className="mt-3 empty:hidden">
-                <OptionGroupDialog product={product} />
-              </div>
-            </PageBlock>
-          )
+          <>
+            <ProductClassification form={form} />
+            {optionGroups.length > 0 && (
+              <PageBlock title={t('options.title')}>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {optionGroups.map((group) => (
+                    <Badge key={group.id} variant="secondary">
+                      {group.name}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="mt-3 empty:hidden">
+                  <OptionGroupDialog product={product} />
+                </div>
+              </PageBlock>
+            )}
+          </>
         }
       />
     </Page>

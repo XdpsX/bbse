@@ -73,6 +73,11 @@ public class ProductVariant {
         this.optionKey = optionKeyOf(optionIdByGroupId.values());
     }
 
+    void updateDetails(String newSku, long newPriceVnd) {
+        this.sku = newSku;
+        this.priceVnd = newPriceVnd;
+    }
+
     static String optionKeyOf(Collection<Long> optionIds) {
         return optionIds.stream().sorted().map(String::valueOf).collect(Collectors.joining("-"));
     }

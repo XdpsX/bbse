@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/error-alert'
 import { Page, PageColumns } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
+import { ProductClassification } from '../components/product-classification'
 import { ProductFields } from '../components/product-fields'
 import { useProductForm } from '../hooks/use-product-form'
 import { useCreateProduct } from '../hooks/use-products'
@@ -15,7 +16,7 @@ export function ProductCreatePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const createProduct = useCreateProduct()
-  const { form, showServerErrors } = useProductForm()
+  const { form, showErrors } = useProductForm()
 
   async function submit(details: ProductDetails) {
     try {
@@ -23,7 +24,7 @@ export function ProductCreatePage() {
       toast.success(t('form.created'))
       navigate(`/products/${product.id}`, { replace: true })
     } catch (error) {
-      showServerErrors(error)
+      showErrors(error)
     }
   }
 
@@ -44,6 +45,7 @@ export function ProductCreatePage() {
             <ProductFields form={form} isNew />
           </form>
         }
+        side={<ProductClassification form={form} />}
       />
     </Page>
   )

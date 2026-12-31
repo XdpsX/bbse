@@ -33,7 +33,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             "uq_product_slug", ErrorCode.SLUG_ALREADY_EXISTS,
             "uq_variant_sku", ErrorCode.SKU_ALREADY_EXISTS,
             "uq_variant_option_key", ErrorCode.VARIANT_OPTIONS_ALREADY_EXIST,
-            "uq_option_group_name", ErrorCode.OPTION_GROUP_ALREADY_EXISTS);
+            "uq_option_group_name", ErrorCode.OPTION_GROUP_ALREADY_EXISTS,
+            "uq_category_slug", ErrorCode.SLUG_ALREADY_EXISTS,
+            "uq_brand_slug", ErrorCode.SLUG_ALREADY_EXISTS,
+            "fk_category_parent", ErrorCode.CATEGORY_HAS_CHILDREN,
+            "fk_product_category", ErrorCode.CATEGORY_IN_USE,
+            "fk_product_brand", ErrorCode.BRAND_IN_USE);
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException exception) {

@@ -11,12 +11,12 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { fieldErrorMessage } from '@/i18n/errors'
 import { ApiError } from '@/lib/api-client'
-import { groupDigits } from '@/lib/format'
 import { requiredMark } from '@/lib/required-mark'
 import { useAddVariants } from '../hooks/use-products'
 import type { Product } from '../types/product'
 import type { Combination } from '../utils/combinations'
 import { normalizeSku, suggestSku } from '../utils/sku'
+import { PriceInput } from './price-input'
 
 /** With more rows than this, choosing the few that are sold is less work than removing the rest. */
 const MAX_INCLUDED_BY_DEFAULT = 20
@@ -198,17 +198,16 @@ export function VariantForm({ product, combinations, onSaved, onBack }: Props) {
                         !getValues(`rows.${index}.included`) || value !== '' || t('validation.NOT_BLANK'),
                     }}
                     render={({ field }) => (
-                      <Input
+                      <PriceInput
                         ref={field.ref}
                         className="min-w-28"
-                        inputMode="numeric"
                         aria-label={`${t('variants.price')}: ${label}`}
                         aria-required
                         aria-invalid={Boolean(errors?.price)}
                         readOnly={!isIncluded}
-                        value={groupDigits(field.value)}
+                        value={field.value}
                         onBlur={field.onBlur}
-                        onChange={(event) => field.onChange(event.target.value.replace(/\D/g, '').slice(0, 12))}
+                        onChange={field.onChange}
                       />
                     )}
                   />

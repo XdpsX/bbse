@@ -85,6 +85,13 @@ class ProductSchemaIT {
         assertRejected("product_variant_option_option_id_group_id_fkey", () -> chooseOption(redSmall, size, blue));
     }
 
+    @Test
+    void rejectsCategoryUnderItself() {
+        long category = insert("INSERT INTO category (name, slug) VALUES ('Test', ?)", "schema-category");
+        assertRejected("ck_category_not_own_parent",
+                () -> jdbc.update("UPDATE category SET parent_id = id WHERE id = ?", category));
+    }
+
     private void assertRejected(String constraint, Runnable write) {
         assertThatThrownBy(write::run)
                 .isInstanceOf(DataIntegrityViolationException.class)

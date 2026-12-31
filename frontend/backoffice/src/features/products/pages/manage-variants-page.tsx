@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Page, PageBlock } from '@/components/layout/page'
-import { Badge } from '@/components/ui/badge'
+import { PageLoading } from '@/components/page-loading'
 import { MissingVariantsDialog } from '../components/missing-variants-dialog'
 import { OptionGroupDialog } from '../components/option-group-dialog'
-import { ProductLoading } from '../components/product-loading'
+import { OptionGroupEditor } from '../components/option-group-editor'
 import { VariantSetup } from '../components/variant-setup'
 import { VariantTable } from '../components/variant-table'
 import { useProduct } from '../hooks/use-products'
@@ -14,7 +14,7 @@ export function ManageVariantsPage() {
   const { id = '' } = useParams()
   const { data: product, error, refetch } = useProduct(id)
 
-  if (error || !product) return <ProductLoading error={error} onRetry={refetch} />
+  if (error || !product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
   const { optionGroups, variants } = product
   const hasVariants = variants.length > 0
   return (
@@ -29,22 +29,7 @@ export function ManageVariantsPage() {
         <div className="grid gap-4">
           {optionGroups.length === 0 && <p className="text-muted-foreground">{t('options.none')}</p>}
           {optionGroups.map((group) => (
-            <dl key={group.id} className="grid gap-x-4 gap-y-2 sm:grid-cols-[1fr_3fr]">
-              <div>
-                <dt className="text-muted-foreground">{t('options.name')}</dt>
-                <dd className="mt-1 font-medium wrap-anywhere">{group.name}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">{t('options.values')}</dt>
-                <dd className="mt-1 flex flex-wrap gap-1.5">
-                  {group.options.map((option) => (
-                    <Badge key={option.id} variant="secondary">
-                      {option.name}
-                    </Badge>
-                  ))}
-                </dd>
-              </div>
-            </dl>
+            <OptionGroupEditor key={group.id} productId={product.id} group={group} isInUse={hasVariants} />
           ))}
           <div className="empty:hidden">
             <OptionGroupDialog product={product} />
@@ -54,7 +39,7 @@ export function ManageVariantsPage() {
       <PageBlock title={t('variants.title')}>
         {hasVariants ? (
           <div className="grid gap-4">
-            <VariantTable product={product} showOptions />
+            <VariantTable product={product} isEditable />
             <div className="empty:hidden">
               <MissingVariantsDialog product={product} />
             </div>

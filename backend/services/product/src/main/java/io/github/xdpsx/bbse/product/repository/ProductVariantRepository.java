@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
 
+    boolean existsBySkuAndIdNot(String sku, Long id);
+
     @Query("select v.sku from ProductVariant v where v.sku in :skus order by v.sku")
     List<String> findExistingSkus(Collection<String> skus);
 

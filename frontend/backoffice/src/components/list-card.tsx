@@ -1,4 +1,3 @@
-import type { UseQueryResult } from '@tanstack/react-query'
 import { RefreshCwIcon, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +11,9 @@ import type { Page } from '@/types/api'
 
 type Props<T> = {
   params: ListParams
-  query: UseQueryResult<Page<T>>
+  query: { data?: Page<T>; error: unknown; refetch: () => unknown; isFetching: boolean }
+  /** Selects shown before the search box. */
+  filters?: ReactNode
   searchLabel: string
   emptyIcon: LucideIcon
   emptyText: string
@@ -22,12 +23,22 @@ type Props<T> = {
 }
 
 /** A searchable list: toolbar on top, table in the middle, pages at the bottom. */
-export function ListCard<T>({ params, query, searchLabel, emptyIcon, emptyText, emptyAction, children }: Props<T>) {
+export function ListCard<T>({
+  params,
+  query,
+  filters,
+  searchLabel,
+  emptyIcon,
+  emptyText,
+  emptyAction,
+  children,
+}: Props<T>) {
   const { t } = useTranslation()
   const { data, error, refetch, isFetching } = query
   return (
     <Card className="gap-0 py-0">
-      <div className="flex items-center justify-end gap-2 border-b p-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-b p-3">
+        {filters}
         <SearchInput value={params.search} label={searchLabel} onSearch={params.setSearch} />
         <Button
           variant="outline"
@@ -50,9 +61,12 @@ export function ListCard<T>({ params, query, searchLabel, emptyIcon, emptyText, 
         <>
           {data.items.length > 0 ? (
             children(data.items)
-          ) : params.search ? (
-            <Empty icon={emptyIcon} text={t('list.noMatch', { search: params.search })}>
-              <Button variant="outline" size="sm" onClick={() => params.setSearch('')}>
+          ) : params.search || params.isFiltered ? (
+            <Empty
+              icon={emptyIcon}
+              text={params.isFiltered ? t('list.noMatchFilter') : t('list.noMatch', { search: params.search })}
+            >
+              <Button variant="outline" size="sm" onClick={params.clear}>
                 {t('list.clearSearch')}
               </Button>
             </Empty>

@@ -1,10 +1,16 @@
-export type ProductStatus = 'DRAFT' | 'PUBLISHED'
+export const PRODUCT_STATUSES = ['DRAFT', 'PUBLISHED'] as const
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number]
+
+/** The category or brand of a product. */
+export type Reference = { id: number; name: string; slug: string }
 
 export type ProductSummary = {
   id: number
   name: string
   slug: string
   status: ProductStatus
+  categoryName: string | null
+  brandName: string | null
   variantCount: number
   minPriceVnd: number | null
   maxPriceVnd: number | null
@@ -42,6 +48,8 @@ export type Product = {
   /** HTML that the API has made safe to show. */
   description: string | null
   status: ProductStatus
+  category: Reference | null
+  brand: Reference | null
   seoTitle: string | null
   seoDescription: string | null
   createdAt: string
@@ -55,9 +63,12 @@ export type ProductDetails = {
   name: string
   slug: string
   description: string
+  categoryId: number | null
+  brandId: number | null
   seoTitle: string
   seoDescription: string
 }
 
 export type NewOptionGroup = { name: string; options: string[] }
 export type NewVariant = Omit<Variant, 'id'>
+export type VariantDetails = Pick<Variant, 'sku' | 'priceVnd'>

@@ -1,10 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useDeleteMutation } from '@/hooks/use-delete-mutation'
 import * as productApi from '../api/product-api'
-import type { NewOptionGroup, NewVariant, ProductDetails } from '../types/product'
+import type { NewOptionGroup, NewVariant, ProductDetails, VariantDetails } from '../types/product'
 
 const PRODUCTS = 'products'
 
-export function useProducts(params: productApi.ListQuery) {
+export function useProducts(params: productApi.ProductQuery) {
   return useQuery({
     queryKey: [PRODUCTS, 'list', params],
     queryFn: () => productApi.listProducts(params),
@@ -35,12 +36,37 @@ export function useUpdateProduct(id: number) {
   return useProductMutation((details: ProductDetails) => productApi.updateProduct(id, details))
 }
 
+export function useDeleteProduct(id: number) {
+  return useDeleteMutation(() => productApi.deleteProduct(id))
+}
+
 export function useAddOptionGroup(productId: number) {
   return useProductMutation((group: NewOptionGroup) => productApi.addOptionGroup(productId, group))
 }
 
+/** The changes to one existing group. Each finishes once the open product is up to date. */
+export function useOptionGroupEditing(productId: number, groupId: number) {
+  const { mutateAsync } = useProductMutation((change: () => Promise<unknown>) => change())
+  return {
+    renameGroup: (name: string) => mutateAsync(() => productApi.renameOptionGroup(productId, groupId, name)),
+    deleteGroup: () => mutateAsync(() => productApi.deleteOptionGroup(productId, groupId)),
+    addOption: (name: string) => mutateAsync(() => productApi.addOption(productId, groupId, name)),
+    renameOption: (optionId: number, name: string) =>
+      mutateAsync(() => productApi.renameOption(productId, groupId, optionId, name)),
+    deleteOption: (optionId: number) => mutateAsync(() => productApi.deleteOption(productId, groupId, optionId)),
+  }
+}
+
 export function useAddVariants(productId: number) {
   return useProductMutation((variants: NewVariant[]) => productApi.addVariants(productId, variants))
+}
+
+export function useUpdateVariant(productId: number, variantId: number) {
+  return useProductMutation((details: VariantDetails) => productApi.updateVariant(productId, variantId, details))
+}
+
+export function useDeleteVariant(productId: number) {
+  return useProductMutation((variantId: number) => productApi.deleteVariant(productId, variantId))
 }
 
 export function useSetPublished(productId: number) {

@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /** One value of an option group, for example "Red" in "Colour". */
 @Entity
@@ -29,6 +30,7 @@ public class ProductOption {
     private ProductOptionGroup group;
 
     @Column(nullable = false)
+    @Setter(AccessLevel.PACKAGE)
     private String name;
 
     @Column(nullable = false)

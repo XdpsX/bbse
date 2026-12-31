@@ -26,6 +26,8 @@ const SECTIONS = [
     items: [
       { title: 'app.products', path: '/products' },
       { title: 'app.productVariants', path: '/product-variants' },
+      { title: 'app.categories', path: '/categories' },
+      { title: 'app.brands', path: '/brands' },
     ],
   },
 ] as const
