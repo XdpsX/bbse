@@ -1,0 +1,127 @@
+package io.github.xdpsx.bbse.product.service.impl;
+
+import io.github.xdpsx.bbse.product.dto.request.CreateOptionGroupRequest;
+import io.github.xdpsx.bbse.product.dto.request.CreateProductRequest;
+import io.github.xdpsx.bbse.product.dto.request.CreateVariantsRequest;
+import io.github.xdpsx.bbse.product.dto.response.OptionGroupResponse;
+import io.github.xdpsx.bbse.product.dto.response.ProductResponse;
+import io.github.xdpsx.bbse.product.dto.response.StorefrontProductResponse;
+import io.github.xdpsx.bbse.product.dto.response.VariantResponse;
+import io.github.xdpsx.bbse.product.exception.ApiException;
+import io.github.xdpsx.bbse.product.exception.ErrorCode;
+import io.github.xdpsx.bbse.product.model.Product;
+import io.github.xdpsx.bbse.product.model.ProductOptionGroup;
+import io.github.xdpsx.bbse.product.model.ProductStatus;
+import io.github.xdpsx.bbse.product.model.ProductVariant;
+import io.github.xdpsx.bbse.product.repository.ProductRepository;
+import io.github.xdpsx.bbse.product.repository.ProductVariantRepository;
+import io.github.xdpsx.bbse.product.service.ProductService;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class ProductServiceImpl implements ProductService {
+
+    private final ProductRepository productRepository;
+    private final ProductVariantRepository variantRepository;
+
+    @Override
+    public ProductResponse create(CreateProductRequest request) {
+        if (productRepository.existsBySlug(request.slug())) {
+            throw new ApiException(ErrorCode.SLUG_ALREADY_EXISTS, Map.of("slug", request.slug()));
+        }
+        Product product = new Product(
+                request.name().strip(),
+                request.slug(),
+                blankToNull(request.description()),
+                blankToNull(request.seoTitle()),
+                blankToNull(request.seoDescription()));
+        return ProductResponse.from(productRepository.saveAndFlush(product));
+    }
+
+    @Override
+    public OptionGroupResponse addOptionGroup(Long productId, CreateOptionGroupRequest request) {
+        Product product = findForUpdate(productId);
+        List<String> optionNames = request.options().stream().map(String::strip).toList();
+        ProductOptionGroup group = product.addOptionGroup(request.name().strip(), optionNames);
+        productRepository.flush();
+        return OptionGroupResponse.from(group);
+    }
+
+    @Override
+    public List<VariantResponse> addVariants(Long productId, CreateVariantsRequest request) {
+        Product product = findForUpdate(productId);
+        rejectTakenSkus(request.variants());
+        List<ProductVariant> added = request.variants().stream()
+                .map(item -> product.addVariant(normalizeSku(item.sku()), item.priceVnd(), item.optionIds()))
+                .toList();
+        productRepository.flush();
+        return added.stream().map(VariantResponse::from).toList();
+    }
+
+    private void rejectTakenSkus(List<CreateVariantsRequest.Item> items) {
+        Set<String> skus = new HashSet<>();
+        for (CreateVariantsRequest.Item item : items) {
+            String sku = normalizeSku(item.sku());
+            if (!skus.add(sku)) {
+                throw new ApiException(ErrorCode.DUPLICATE_SKU, Map.of("sku", sku));
+            }
+        }
+        List<String> existingSkus = variantRepository.findExistingSkus(skus);
+        if (!existingSkus.isEmpty()) {
+            throw new ApiException(ErrorCode.SKU_ALREADY_EXISTS, Map.of("skus", existingSkus));
+        }
+    }
+
+    @Override
+    public void publish(Long productId) {
+        find(productId).publish();
+    }
+
+    @Override
+    public void unpublish(Long productId) {
+        find(productId).unpublish();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ProductResponse get(Long productId) {
+        return ProductResponse.from(find(productId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StorefrontProductResponse getForStorefront(String slug) {
+        return productRepository.findBySlugAndStatusAndVariantsIsNotEmpty(slug, ProductStatus.PUBLISHED)
+                .map(StorefrontProductResponse::from)
+                .orElseThrow(() -> new ApiException(ErrorCode.PRODUCT_NOT_FOUND, Map.of("slug", slug)));
+    }
+
+    private Product find(Long productId) {
+        return productRepository.findById(productId).orElseThrow(() -> productNotFound(productId));
+    }
+
+    private Product findForUpdate(Long productId) {
+        return productRepository.findByIdForUpdate(productId).orElseThrow(() -> productNotFound(productId));
+    }
+
+    private static ApiException productNotFound(Long productId) {
+        return new ApiException(ErrorCode.PRODUCT_NOT_FOUND, Map.of("id", productId));
+    }
+
+    private static String normalizeSku(String sku) {
+        return sku.strip().toUpperCase(Locale.ROOT);
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
+    }
+}
