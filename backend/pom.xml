@@ -23,6 +23,9 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- Tests do not run main(), which sets the same zone for the application. -->
+        <argLine>-Duser.timezone=UTC</argLine>
+        <springdoc.version>3.3.1</springdoc.version>
         <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <checkstyle.version>14.6.0</checkstyle.version>
@@ -30,6 +33,11 @@
 
     <build>
         <plugins>
+            <!-- Runs *IT classes in verify; Surefire keeps running *Test classes. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>

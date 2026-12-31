@@ -1,3 +1,27 @@
 spring:
   application:
     name: product
+  config:
+    # Same file Docker Compose reads. Relative to this module, where spring-boot:run starts.
+    import: "optional:file:../../../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5433}/product
+    username: ${POSTGRES_USER:bbse}
+    password: ${POSTGRES_PASSWORD:bbse}
+    hikari:
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Liquibase owns the schema; Hibernate only checks that entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate.default_batch_fetch_size: 50
+  jackson:
+    deserialization:
+      # Reject 150000.5 instead of silently storing 150000.
+      accept-float-as-int: false
+
+server:
+  # The admin API has no login yet, so listen on this machine only.
+  address: ${SERVER_ADDRESS:127.0.0.1}
