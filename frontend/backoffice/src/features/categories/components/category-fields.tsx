@@ -6,6 +6,7 @@ import { NameSlugFields } from '@/components/name-slug-fields'
 import { SeoFields } from '@/components/seo-fields'
 import type { CategoryDetails } from '../types/category'
 import { CategorySelect } from './category-select'
+import { VisibilityField } from './visibility-field'
 
 type Props = {
   form: UseFormReturn<CategoryDetails>
@@ -36,6 +37,7 @@ export function CategoryFields({ form, isNew, editedId }: Props) {
               </FormField>
             )}
           />
+          <VisibilityField control={form.control} />
         </div>
       </PageBlock>
       <SeoFields hint={t('categories.seoHint')} />

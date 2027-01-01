@@ -8,6 +8,7 @@ import { VariantForm } from './variant-form'
 
 const shirt: Product = {
   id: 7,
+  version: 0,
   name: 'T-shirt',
   slug: 't-shirt',
   description: null,

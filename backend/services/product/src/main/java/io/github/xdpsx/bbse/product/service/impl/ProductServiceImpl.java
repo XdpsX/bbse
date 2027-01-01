@@ -68,6 +68,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse update(Long productId, UpdateProductRequest request) {
         Product product = findForUpdate(productId);
+        product.startEdit(request.version());
         if (productRepository.existsBySlugAndIdNot(request.slug(), productId)) {
             throw slugAlreadyExists(request.slug());
         }
@@ -172,7 +173,7 @@ public class ProductServiceImpl implements ProductService {
         if (variantRepository.existsBySkuAndIdNot(sku, variantId)) {
             throw new ApiException(ErrorCode.SKU_ALREADY_EXISTS, Map.of("skus", List.of(sku)));
         }
-        ProductVariant variant = product.updateVariant(variantId, sku, request.priceVnd());
+        ProductVariant variant = product.updateVariant(variantId, request.version(), sku, request.priceVnd());
         productRepository.flush();
         return VariantResponse.from(variant);
     }

@@ -87,7 +87,7 @@ class ProductSchemaIT {
 
     @Test
     void rejectsCategoryUnderItself() {
-        long category = insert("INSERT INTO category (name, slug) VALUES ('Test', ?)", "schema-category");
+        long category = insert("INSERT INTO category (name, slug, position) VALUES ('Test', ?, 0)", "schema-category");
         assertRejected("ck_category_not_own_parent",
                 () -> jdbc.update("UPDATE category SET parent_id = id WHERE id = ?", category));
     }

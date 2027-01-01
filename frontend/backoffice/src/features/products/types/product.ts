@@ -25,6 +25,8 @@ export type OptionGroup = {
 
 export type Variant = {
   id: number
+  /** Goes up with every change. An edit form sends back the one it was opened with. */
+  version: number
   sku: string
   priceVnd: number
   optionIds: number[]
@@ -43,6 +45,8 @@ export type VariantSummary = {
 
 export type Product = {
   id: number
+  /** Goes up with every change. An edit form sends back the one it was opened with. */
+  version: number
   name: string
   slug: string
   /** HTML that the API has made safe to show. */
@@ -69,6 +73,8 @@ export type ProductDetails = {
   seoDescription: string
 }
 
+export type EditedProduct = ProductDetails & Pick<Product, 'version'>
+
 export type NewOptionGroup = { name: string; options: string[] }
-export type NewVariant = Omit<Variant, 'id'>
-export type VariantDetails = Pick<Variant, 'sku' | 'priceVnd'>
+export type NewVariant = Omit<Variant, 'id' | 'version'>
+export type EditedVariant = Pick<Variant, 'version' | 'sku' | 'priceVnd'>

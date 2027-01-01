@@ -16,8 +16,16 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     boolean existsByParentId(Long parentId);
 
-    @Query("select c from Category c order by lower(c.name), c.id")
-    List<Category> findAllByName();
+    /** Categories with the same parent are in the order they are shown. */
+    @Query("select c from Category c order by c.position, c.id")
+    List<Category> findAllInOrder();
+
+    /** Where a category goes to be last under this parent, or last at the top when the parent is null. */
+    @Query("""
+            select coalesce(max(c.position), -1) + 1 from Category c
+            where c.parent.id = :parentId or (:parentId is null and c.parent is null)
+            """)
+    int findNextPosition(Long parentId);
 
     /** Returns the category and every category below it. */
     @Query(value = """
@@ -34,6 +42,11 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Category c order by c.id")
     List<Category> findAllForUpdate();
+
+    /** Makes other changes to the same category wait. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Category c where c.id = :id")
+    Optional<Category> findByIdForUpdate(Long id);
 
     /** Keeps the category from being deleted before the product or category that uses it is saved. */
     @Lock(LockModeType.PESSIMISTIC_READ)

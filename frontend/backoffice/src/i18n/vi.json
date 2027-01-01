@@ -86,8 +86,9 @@
     "seoHint": "Để trống thì dùng tên và mô tả sản phẩm.",
     "editSlug": "Tự nhập đường dẫn",
     "lockSlug": "Khóa đường dẫn",
-    "regenerateSlug": "Tạo lại đường dẫn từ tên",
-    "classification": "Phân loại"
+    "resetSlug": "Tạo lại đường dẫn từ tên",
+    "classification": "Phân loại",
+    "loadLatest": "Tải bản mới"
   },
   "pagination": {
     "label": "Phân trang",
@@ -177,13 +178,46 @@
     "parent": "Danh mục cha",
     "parentHint": "Đổi danh mục cha thì các danh mục con đi theo.",
     "top": "Không có (cấp cao nhất)",
-    "seoHint": "Để trống thì dùng tên danh mục."
+    "seoHint": "Để trống thì dùng tên danh mục.",
+    "addBelow": "Thêm danh mục con",
+    "addBelowNamed": "Thêm danh mục con của {{name}}",
+    "expand": "Mở {{name}}",
+    "collapse": "Thu gọn {{name}}",
+    "expandAll": "Mở tất cả",
+    "collapseAll": "Thu gọn tất cả",
+    "arrange": "Sắp xếp",
+    "arranged": "Đã lưu thứ tự danh mục",
+    "arrangeHint": "Kéo lên xuống để đổi thứ tự, kéo sang ngang để đổi danh mục cha. Chỉ lưu khi bấm Lưu.",
+    "drag": "Kéo {{name}}",
+    "arrangeKeys": "Bấm phím cách để nhấc lên, dùng phím mũi tên để di chuyển, bấm phím cách lần nữa để thả, Esc để bỏ.",
+    "dragStarted": "Đã nhấc {{name}}",
+    "dragOver": "{{name}} đang ở vị trí của {{over}}",
+    "dragEnded": "Đã thả {{name}}",
+    "dragCancelled": "Đã bỏ di chuyển {{name}}",
+    "visible": "Hiện với khách",
+    "visibleHint": "Khi ẩn, các danh mục con cũng ẩn theo. Sản phẩm bên trong vẫn bán bình thường.",
+    "parentHidden": "\"{{name}}\" đang ẩn nên khách chưa thấy danh mục này.",
+    "hidden": "Đang ẩn",
+    "hiddenByParent": "Ẩn theo danh mục cha",
+    "hiddenOption": "{{path}} (đang ẩn)"
   },
   "brands": {
     "new": "Thêm thương hiệu",
     "empty": "Chưa có thương hiệu nào.",
     "created": "Đã tạo thương hiệu",
-    "updated": "Đã cập nhật thương hiệu"
+    "updated": "Đã cập nhật thương hiệu",
+    "seoHint": "Để trống thì dùng tên thương hiệu."
+  },
+  "select": {
+    "search": "Tìm…",
+    "noResult": "Không có kết quả",
+    "more": "Đang hiện {{shown}}/{{total}}. Gõ để tìm tiếp."
+  },
+  "unsaved": {
+    "title": "Rời trang mà chưa lưu?",
+    "description": "Những thay đổi chưa lưu sẽ bị mất.",
+    "stay": "Ở lại",
+    "leave": "Rời đi"
   },
   "validation": {
     "NOT_BLANK": "Không được để trống",
@@ -204,6 +238,7 @@
     "NOT_FOUND": "Máy chủ chưa có chức năng này. Hãy kiểm tra backend đã chạy bản mới nhất chưa.",
     "VALIDATION_FAILED": "Một số trường chưa hợp lệ.",
     "PRODUCT_NOT_FOUND": "Sản phẩm này không tồn tại.",
+    "EDIT_CONFLICT": "Dữ liệu vừa được sửa ở nơi khác nên chưa lưu. Nội dung bạn nhập vẫn còn ở đây, nhưng sẽ mất khi tải bản mới.",
     "SLUG_ALREADY_EXISTS": "Đường dẫn này đã được dùng.",
     "SKU_ALREADY_EXISTS": "Có SKU đã được dùng.",
     "SKU_ALREADY_EXISTS_params": "SKU đã được dùng: {{skus}}.",
@@ -232,6 +267,7 @@
     "LAST_OPTION_IN_GROUP": "Phải còn ít nhất một giá trị. Nếu không cần nữa, hãy xóa cả loại lựa chọn.",
     "LAST_VARIANT_ON_SALE": "Sản phẩm đang bán phải còn ít nhất một biến thể. Hãy gỡ bán trước.",
     "CATEGORY_CYCLE": "Không thể đặt danh mục vào chính nó hoặc vào danh mục con của nó.",
+    "CATEGORY_TREE_CHANGED": "Cây danh mục vừa bị thay đổi ở nơi khác nên chưa lưu. Hãy bấm Hủy rồi sắp xếp lại.",
     "CATEGORY_HAS_CHILDREN": "Danh mục này còn danh mục con. Hãy chuyển hoặc xóa chúng trước.",
     "CATEGORY_IN_USE": "Còn sản phẩm thuộc danh mục này. Hãy chuyển chúng sang danh mục khác trước.",
     "CATEGORY_IN_USE_params": "Còn {{count}} sản phẩm thuộc danh mục này. Hãy chuyển chúng sang danh mục khác trước.",

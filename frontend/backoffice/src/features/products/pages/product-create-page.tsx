@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/error-alert'
 import { Page, PageColumns } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
+import { LEAVE_WITHOUT_ASKING } from '@/hooks/use-unsaved-changes'
 import { ProductClassification } from '../components/product-classification'
 import { ProductFields } from '../components/product-fields'
 import { useProductForm } from '../hooks/use-product-form'
@@ -22,7 +23,7 @@ export function ProductCreatePage() {
     try {
       const product = await createProduct.mutateAsync(details)
       toast.success(t('form.created'))
-      navigate(`/products/${product.id}`, { replace: true })
+      navigate(`/products/${product.id}`, { replace: true, state: LEAVE_WITHOUT_ASKING })
     } catch (error) {
       showErrors(error)
     }

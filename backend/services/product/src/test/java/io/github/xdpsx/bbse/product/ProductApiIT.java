@@ -16,6 +16,32 @@ import org.springframework.test.web.servlet.ResultActions;
 class ProductApiIT extends ApiTestSupport {
 
     @Test
+    void rejectsFormsOpenedBeforeTheLastChange() throws Exception {
+        long mug = createProduct("Mug", "mug");
+        String path = "/backoffice/products/" + mug;
+        String created = addVariants(mug, variant("MUG", 1000)).andReturn().getResponse().getContentAsString();
+        String variantPath = path + "/variants/" + JsonPath.<Integer>read(created, "$[0].id");
+        postJson(path + "/publish", "").andExpect(status().isNoContent());
+
+        // Neither the new variant nor publishing is part of the product form.
+        editFrom(0, path, "{\"name\":\"Cup\",\"slug\":\"mug\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.version").value(1));
+        editFrom(0, path, "{\"name\":\"Bowl\",\"slug\":\"mug\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EDIT_CONFLICT"));
+        putJson(path, "{\"name\":\"Bowl\",\"slug\":\"mug\"}").andExpect(status().isBadRequest());
+
+        editFrom(0, variantPath, "{\"sku\":\"MUG\",\"priceVnd\":2000}").andExpect(status().isOk());
+        editFrom(0, variantPath, "{\"sku\":\"MUG\",\"priceVnd\":3000}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("EDIT_CONFLICT"));
+        mockMvc.perform(get(path))
+                .andExpect(jsonPath("$.name").value("Cup"))
+                .andExpect(jsonPath("$.variants[0].priceVnd").value(2000));
+    }
+
+    @Test
     void createsShirtWithFourVariants() throws Exception {
         long shirt = createProduct("T-shirt", "t-shirt");
         List<Integer> colours = addOptionGroup(shirt, "Colour", "Red", "Blue");
@@ -48,7 +74,7 @@ class ProductApiIT extends ApiTestSupport {
         addVariants(mug, variant("MUG", 50000)).andExpect(status().isCreated());
         postJson("/backoffice/products/" + mug + "/publish", "").andExpect(status().isNoContent());
 
-        putJson("/backoffice/products/" + mug,
+        edit("/backoffice/products/" + mug,
                 "{\"name\":\" Big mug \",\"slug\":\"big-mug\","
                         + "\"description\":\"<p>Holds 500 ml</p><script>x()</script>\",\"seoTitle\":\" \"}")
                 .andExpect(status().isOk())
@@ -67,14 +93,14 @@ class ProductApiIT extends ApiTestSupport {
         createProduct("Cup", "cup");
         long mug = createProduct("Mug", "mug");
 
-        putJson("/backoffice/products/" + mug, "{\"name\":\"Mug 2\",\"slug\":\"mug\"}").andExpect(status().isOk());
-        putJson("/backoffice/products/" + mug, "{\"name\":\"Mug\",\"slug\":\"cup\"}")
+        edit("/backoffice/products/" + mug, "{\"name\":\"Mug 2\",\"slug\":\"mug\"}").andExpect(status().isOk());
+        edit("/backoffice/products/" + mug, "{\"name\":\"Mug\",\"slug\":\"cup\"}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SLUG_ALREADY_EXISTS"));
-        putJson("/backoffice/products/" + mug, "{\"name\":\" \",\"slug\":\"mug\"}")
+        edit("/backoffice/products/" + mug, "{\"name\":\" \",\"slug\":\"mug\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
-        putJson("/backoffice/products/0", "{\"name\":\"Mug\",\"slug\":\"other\"}")
+        putJson("/backoffice/products/0", "{\"version\":0,\"name\":\"Mug\",\"slug\":\"other\"}")
                 .andExpect(status().isNotFound());
     }
 
@@ -150,16 +176,16 @@ class ProductApiIT extends ApiTestSupport {
         String second = "/backoffice/products/" + shirt + "/variants/" + variants.get(1);
         long mug = createProduct("Mug", "mug");
 
-        putJson(first, "{\"sku\":\" new-s \",\"priceVnd\":90000}")
+        editFrom(0, first, "{\"sku\":\" new-s \",\"priceVnd\":90000}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sku").value("NEW-S"))
                 .andExpect(jsonPath("$.priceVnd").value(90000))
                 .andExpect(jsonPath("$.optionIds[0]").value(sizes.get(0)));
-        putJson(first, "{\"sku\":\"m\",\"priceVnd\":1}")
+        editFrom(1, first, "{\"sku\":\"m\",\"priceVnd\":1}")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("SKU_ALREADY_EXISTS"))
                 .andExpect(jsonPath("$.params.skus[0]").value("M"));
-        putJson(first, "{\"sku\":\"S\",\"priceVnd\":-1}").andExpect(status().isBadRequest());
+        editFrom(1, first, "{\"sku\":\"S\",\"priceVnd\":-1}").andExpect(status().isBadRequest());
         deletePath("/backoffice/products/" + mug + "/variants/" + variants.get(0))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("VARIANT_NOT_FOUND"));

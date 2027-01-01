@@ -7,6 +7,7 @@ import { FormField } from '@/components/form-field'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { useAddOptionGroup } from '../hooks/use-products'
 
 const MAX_LENGTH = 100
@@ -18,6 +19,8 @@ export function OptionGroupForm({ productId, onSaved }: { productId: number; onS
   const [options, setOptions] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [errors, setErrors] = useState<{ name?: string; options?: string }>({})
+
+  useUnsavedChanges(name !== '' || draft !== '' || options.length > 0)
 
   /** Returns the values including the one still being typed, or null if that one is a repeat. */
   function withDraft(): string[] | null {

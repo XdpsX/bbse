@@ -18,7 +18,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "brand")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Brand {
+public class Brand extends Editable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,6 +30,12 @@ public class Brand {
     @Column(nullable = false)
     private String slug;
 
+    @Column(name = "seo_title")
+    private String seoTitle;
+
+    @Column(name = "seo_description")
+    private String seoDescription;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -38,12 +44,14 @@ public class Brand {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public Brand(String name, String slug) {
-        updateDetails(name, slug);
+    public Brand(String name, String slug, String seoTitle, String seoDescription) {
+        updateDetails(name, slug, seoTitle, seoDescription);
     }
 
-    public void updateDetails(String name, String slug) {
+    public void updateDetails(String name, String slug, String seoTitle, String seoDescription) {
         this.name = name;
         this.slug = slug;
+        this.seoTitle = seoTitle;
+        this.seoDescription = seoDescription;
     }
 }

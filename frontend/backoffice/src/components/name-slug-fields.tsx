@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { FormField } from '@/components/form-field'
 import { SlugInput } from '@/components/slug-input'
 import { Input } from '@/components/ui/input'
+import { useDelayedAction } from '@/hooks/use-delayed-action'
 import { useFieldRules } from '@/hooks/use-field-rules'
 import { slugify } from '@/lib/slugify'
+
+const SLUG_DELAY_MS = 500
 
 type Props = {
   /** The slug of something new follows its name. An existing one changes only on request. */
@@ -16,17 +19,29 @@ type Props = {
 export function NameSlugFields({ isNew }: Props) {
   const { t } = useTranslation()
   const { notBlank, maxLength } = useFieldRules()
-  const [isSlugLocked, setIsSlugLocked] = useState(true)
   const { register, getValues, setValue, formState } = useFormContext<{ name: string; slug: string }>()
   const { errors, isSubmitted } = formState
+  const [isLocked, setIsLocked] = useState(true)
+  const [followsName, setFollowsName] = useState(isNew)
+  const generation = useDelayedAction(generateSlug, SLUG_DELAY_MS)
 
   function generateSlug() {
     setValue('slug', slugify(getValues('name')), { shouldDirty: true, shouldValidate: isSubmitted })
   }
 
-  function changeSlugLock(locked: boolean) {
-    setIsSlugLocked(locked)
-    if (locked && isNew) generateSlug()
+  function changeLock(locked: boolean) {
+    if (!locked) {
+      generation.flush()
+      setFollowsName(false)
+    }
+    setIsLocked(locked)
+  }
+
+  function resetSlug() {
+    generation.cancel()
+    generateSlug()
+    setIsLocked(true)
+    setFollowsName(isNew)
   }
 
   return (
@@ -34,20 +49,25 @@ export function NameSlugFields({ isNew }: Props) {
       <FormField label={t('fields.name')} required error={errors.name?.message}>
         <Input
           autoFocus={isNew}
+          onKeyDown={(event) => {
+            // Enter sends the form, and leaving the input is how the button is reached. Neither may see an old slug.
+            if (event.key === 'Enter') generation.flush()
+          }}
           {...register('name', {
             validate: notBlank,
             maxLength: maxLength(255),
             onChange: () => {
-              if (isNew && isSlugLocked) generateSlug()
+              if (followsName) generation.schedule()
             },
+            onBlur: () => generation.flush(),
           })}
         />
       </FormField>
       <FormField label={t('fields.slug')} required error={errors.slug?.message}>
         <SlugInput
-          isLocked={isSlugLocked}
-          onLockedChange={changeSlugLock}
-          onRegenerate={isNew ? undefined : generateSlug}
+          isLocked={isLocked}
+          onLockedChange={changeLock}
+          onReset={resetSlug}
           {...register('slug', {
             validate: notBlank,
             maxLength: maxLength(255),

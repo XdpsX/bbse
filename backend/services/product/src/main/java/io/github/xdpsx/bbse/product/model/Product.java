@@ -33,7 +33,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "product")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Product {
+public class Product extends Editable {
 
     public static final int MAX_OPTION_GROUPS = 3;
 
@@ -181,8 +181,9 @@ public class Product {
         return variant;
     }
 
-    public ProductVariant updateVariant(Long variantId, String sku, long priceVnd) {
+    public ProductVariant updateVariant(Long variantId, int openedVersion, String sku, long priceVnd) {
         ProductVariant variant = findVariant(variantId);
+        variant.startEdit(openedVersion);
         variant.updateDetails(sku, priceVnd);
         return variant;
     }

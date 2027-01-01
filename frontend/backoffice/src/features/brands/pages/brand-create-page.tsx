@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@/components/error-alert'
 import { Page } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
+import { LEAVE_WITHOUT_ASKING, useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { showServerErrors } from '@/lib/server-errors'
 import { BrandFields } from '../components/brand-fields'
 import { useCreateBrand } from '../hooks/use-brands'
@@ -17,14 +18,15 @@ export function BrandCreatePage() {
   const navigate = useNavigate()
   const createBrand = useCreateBrand()
   const form = useForm<BrandDetails>({
-    defaultValues: { name: '', slug: '' },
+    defaultValues: { name: '', slug: '', seoTitle: '', seoDescription: '' },
   })
+  useUnsavedChanges(form.formState.isDirty)
 
   async function submit(details: BrandDetails) {
     try {
       await createBrand.mutateAsync(details)
       toast.success(t('brands.created'))
-      navigate('/brands', { replace: true })
+      navigate('/brands', { replace: true, state: LEAVE_WITHOUT_ASKING })
     } catch (error) {
       showServerErrors(form, t, error)
     }

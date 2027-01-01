@@ -4,7 +4,9 @@ import { flattenTree, flattenTreeWithout } from './category-tree'
 
 const category = (id: number, name: string, parentId: number | null = null): Category => ({
   id,
+  version: 0,
   parentId,
+  visible: true,
   name,
   slug: name.toLowerCase(),
   seoTitle: null,
@@ -25,4 +27,14 @@ test('puts categories below their parent', () => {
 
 test('leaves out a category together with everything below it', () => {
   expect(flattenTreeWithout(categories, 2).map(({ path }) => path)).toEqual(['Books'])
+})
+
+test('a hidden category hides everything below it', () => {
+  const nodes = flattenTree(categories.map((one) => ({ ...one, visible: one.name !== 'Fashion' })))
+  expect(nodes.map(({ category, visibility }) => [category.name, visibility])).toEqual([
+    ['Books', 'visible'],
+    ['Fashion', 'hidden'],
+    ['Shirts', 'hiddenByParent'],
+    ['Polo', 'hiddenByParent'],
+  ])
 })

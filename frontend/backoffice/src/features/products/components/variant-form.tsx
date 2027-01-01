@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { fieldErrorMessage } from '@/i18n/errors'
 import { ApiError } from '@/lib/api-client'
 import { requiredMark } from '@/lib/required-mark'
@@ -45,6 +46,7 @@ export function VariantForm({ product, combinations, onSaved, onBack }: Props) {
       })),
     },
   })
+  useUnsavedChanges(formState.isDirty)
   const rows = useWatch({ control, name: 'rows' })
   const includedCount = rows.filter((row) => row.included).length
   const isSingle = product.optionGroups.length === 0
@@ -57,6 +59,7 @@ export function VariantForm({ product, combinations, onSaved, onBack }: Props) {
     setValue(
       'rows',
       getValues('rows').map((row, index) => (visible[index] ? { ...row, included } : row)),
+      { shouldDirty: true },
     )
   }
 

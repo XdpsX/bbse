@@ -27,7 +27,7 @@ public interface ProductService {
 
     /**
      * Replaces the name, slug, description, category, brand and SEO texts.
-     * No other product may use the slug.
+     * No other product may use the slug. Fails if the version is not the current one.
      */
     ProductResponse update(Long productId, UpdateProductRequest request);
 
@@ -61,7 +61,7 @@ public interface ProductService {
      */
     List<VariantResponse> addVariants(Long productId, CreateVariantsRequest request);
 
-    /** Changes the SKU and price. The options of a variant never change. */
+    /** Changes the SKU and price, never the options. Fails if the version is not the current one. */
     VariantResponse updateVariant(Long productId, Long variantId, UpdateVariantRequest request);
 
     /** Deletes a variant. The last one of a published product must stay until the product is unpublished. */

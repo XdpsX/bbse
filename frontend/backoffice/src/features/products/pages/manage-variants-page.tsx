@@ -14,7 +14,8 @@ export function ManageVariantsPage() {
   const { id = '' } = useParams()
   const { data: product, error, refetch } = useProduct(id)
 
-  if (error || !product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
+  // A failed reload in the background must not close an open dialog.
+  if (!product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
   const { optionGroups, variants } = product
   const hasVariants = variants.length > 0
   return (

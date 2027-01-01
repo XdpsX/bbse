@@ -1,4 +1,5 @@
 import { SettingsIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -8,6 +9,8 @@ import { PageLoading } from '@/components/page-loading'
 import { PageMenu } from '@/components/page-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useLoadLatest, type Refetch } from '@/hooks/use-load-latest'
+import { LEAVE_WITHOUT_ASKING } from '@/hooks/use-unsaved-changes'
 import { cn } from '@/lib/utils'
 import { OptionGroupDialog } from '../components/option-group-dialog'
 import { ProductClassification } from '../components/product-classification'
@@ -26,21 +29,33 @@ export function ProductDetailPage() {
   const { id = '' } = useParams()
   const { data: product, error, refetch } = useProduct(id)
 
-  if (error || !product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
-  return <ProductDetail key={product.id} product={product} />
+  // A failed reload in the background must not take the form away.
+  if (!product) return <PageLoading title={t('app.products')} error={error} onRetry={refetch} />
+  return <ProductDetail key={product.id} product={product} refetch={refetch} />
 }
 
-function ProductDetail({ product }: { product: Product }) {
+function ProductDetail({ product, refetch }: { product: Product; refetch: Refetch<Product> }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const updateProduct = useUpdateProduct(product.id)
   const deleteProduct = useDeleteProduct(product.id)
   const { form, showErrors, markSaved } = useProductForm(product)
+  // The data can reload while the form is open, but the form still shows this version.
+  const [version, setVersion] = useState(product.version)
+  const loadLatest = useLoadLatest(refetch, (latest) => {
+    show(latest)
+    updateProduct.reset()
+  })
   const { optionGroups, variants } = product
+
+  function show(current: Product) {
+    markSaved(current)
+    setVersion(current.version)
+  }
 
   async function submit(details: ProductDetails) {
     try {
-      markSaved(await updateProduct.mutateAsync(details))
+      show(await updateProduct.mutateAsync({ ...details, version }))
       toast.success(t('form.updated'))
     } catch (error) {
       showErrors(error)
@@ -61,12 +76,12 @@ function ProductDetail({ product }: { product: Product }) {
             name={product.name}
             warning={variants.length > 0 ? t('delete.withVariants', { count: variants.length }) : undefined}
             onDelete={() => deleteProduct.mutateAsync()}
-            onDeleted={() => navigate('/products', { replace: true })}
+            onDeleted={() => navigate('/products', { replace: true, state: LEAVE_WITHOUT_ASKING })}
           />
         </>
       }
     >
-      {updateProduct.error && <ErrorAlert error={updateProduct.error} />}
+      {updateProduct.error && <ErrorAlert error={updateProduct.error} onLoadLatest={loadLatest} />}
       <PageColumns
         main={
           <>

@@ -8,6 +8,7 @@ import java.util.List;
 /** What the admin sees. */
 public record ProductResponse(
         Long id,
+        int version,
         String name,
         String slug,
         String description,
@@ -24,6 +25,7 @@ public record ProductResponse(
     public static ProductResponse from(Product product) {
         return new ProductResponse(
                 product.getId(),
+                product.getVersion(),
                 product.getName(),
                 product.getSlug(),
                 product.getDescription(),

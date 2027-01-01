@@ -1,5 +1,6 @@
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { useUnsavedChanges } from '@/hooks/use-unsaved-changes'
 import { showServerErrors } from '@/lib/server-errors'
 import type { Product, ProductDetails } from '../types/product'
 
@@ -17,6 +18,7 @@ const EMPTY: ProductDetails = {
 export function useProductForm(product?: Product) {
   const { t } = useTranslation()
   const form = useForm<ProductDetails>({ defaultValues: product ? toDetails(product) : EMPTY })
+  useUnsavedChanges(form.formState.isDirty)
 
   /** Makes the saved product the new starting point, so the form counts as unchanged. */
   function markSaved(saved: Product) {

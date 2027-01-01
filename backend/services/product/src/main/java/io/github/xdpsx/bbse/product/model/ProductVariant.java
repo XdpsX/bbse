@@ -29,7 +29,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "product_variant")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ProductVariant {
+public class ProductVariant extends Editable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

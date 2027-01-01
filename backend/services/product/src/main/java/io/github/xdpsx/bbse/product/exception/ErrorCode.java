@@ -27,6 +27,7 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "Category not found"),
     BRAND_NOT_FOUND(HttpStatus.NOT_FOUND, "Brand not found"),
 
+    EDIT_CONFLICT(HttpStatus.CONFLICT, "The data changed after the client loaded it"),
     SLUG_ALREADY_EXISTS(HttpStatus.CONFLICT, "Slug already exists"),
     SKU_ALREADY_EXISTS(HttpStatus.CONFLICT, "SKU already exists"),
     OPTION_GROUP_ALREADY_EXISTS(HttpStatus.CONFLICT, "Option group already exists"),
@@ -37,6 +38,7 @@ public enum ErrorCode {
     LAST_OPTION_IN_GROUP(HttpStatus.CONFLICT, "An option group needs at least one option"),
     LAST_VARIANT_ON_SALE(HttpStatus.CONFLICT, "A published product needs at least one variant"),
     CATEGORY_CYCLE(HttpStatus.CONFLICT, "A category cannot be under itself"),
+    CATEGORY_TREE_CHANGED(HttpStatus.CONFLICT, "The category tree is not the one the client started from"),
     CATEGORY_HAS_CHILDREN(HttpStatus.CONFLICT, "The category has categories below it"),
     CATEGORY_IN_USE(HttpStatus.CONFLICT, "Some products use this category"),
     BRAND_IN_USE(HttpStatus.CONFLICT, "Some products use this brand"),

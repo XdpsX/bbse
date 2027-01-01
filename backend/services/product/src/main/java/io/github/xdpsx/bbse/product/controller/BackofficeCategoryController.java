@@ -1,6 +1,8 @@
 package io.github.xdpsx.bbse.product.controller;
 
-import io.github.xdpsx.bbse.product.dto.request.SaveCategoryRequest;
+import io.github.xdpsx.bbse.product.dto.request.ArrangeCategoriesRequest;
+import io.github.xdpsx.bbse.product.dto.request.CreateCategoryRequest;
+import io.github.xdpsx.bbse.product.dto.request.UpdateCategoryRequest;
 import io.github.xdpsx.bbse.product.dto.response.CategoryResponse;
 import io.github.xdpsx.bbse.product.service.CategoryService;
 import jakarta.validation.Valid;
@@ -38,7 +40,7 @@ public class BackofficeCategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoryResponse> create(@Valid @RequestBody SaveCategoryRequest request) {
+    public ResponseEntity<CategoryResponse> create(@Valid @RequestBody CreateCategoryRequest request) {
         CategoryResponse category = categoryService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -48,8 +50,14 @@ public class BackofficeCategoryController {
     }
 
     @PutMapping("/{id}")
-    public CategoryResponse update(@PathVariable Long id, @Valid @RequestBody SaveCategoryRequest request) {
+    public CategoryResponse update(@PathVariable Long id, @Valid @RequestBody UpdateCategoryRequest request) {
         return categoryService.update(id, request);
+    }
+
+    @PutMapping("/tree")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void arrange(@Valid @RequestBody ArrangeCategoriesRequest request) {
+        categoryService.arrange(request);
     }
 
     @DeleteMapping("/{id}")

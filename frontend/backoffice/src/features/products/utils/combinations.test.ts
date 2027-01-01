@@ -18,7 +18,7 @@ test('a product without options has one combination', () => {
 })
 
 test('leaves out combinations that are already sold, whatever the order of their options', () => {
-  const variant = { id: 1, sku: 'A', priceVnd: 1, optionIds: [3, 1] }
+  const variant = { id: 1, version: 0, sku: 'A', priceVnd: 1, optionIds: [3, 1] }
   expect(missingCombinations([colour, size], [variant])).toHaveLength(3)
   expect(missingCombinations([], [{ ...variant, optionIds: [] }])).toEqual([])
 })

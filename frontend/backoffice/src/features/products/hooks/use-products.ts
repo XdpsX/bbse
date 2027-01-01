@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useDeleteMutation } from '@/hooks/use-delete-mutation'
 import * as productApi from '../api/product-api'
-import type { NewOptionGroup, NewVariant, ProductDetails, VariantDetails } from '../types/product'
+import type { EditedProduct, EditedVariant, NewOptionGroup, NewVariant } from '../types/product'
 
 const PRODUCTS = 'products'
 
@@ -21,10 +21,12 @@ export function useVariants(params: productApi.ListQuery) {
   })
 }
 
+/** An edit form must start with the current data, so nothing is kept from an earlier visit. */
 export function useProduct(id: string) {
   return useQuery({
     queryKey: [PRODUCTS, 'detail', id],
     queryFn: () => productApi.getProduct(id),
+    gcTime: 0,
   })
 }
 
@@ -33,7 +35,7 @@ export function useCreateProduct() {
 }
 
 export function useUpdateProduct(id: number) {
-  return useProductMutation((details: ProductDetails) => productApi.updateProduct(id, details))
+  return useProductMutation((details: EditedProduct) => productApi.updateProduct(id, details))
 }
 
 export function useDeleteProduct(id: number) {
@@ -62,7 +64,7 @@ export function useAddVariants(productId: number) {
 }
 
 export function useUpdateVariant(productId: number, variantId: number) {
-  return useProductMutation((details: VariantDetails) => productApi.updateVariant(productId, variantId, details))
+  return useProductMutation((details: EditedVariant) => productApi.updateVariant(productId, variantId, details))
 }
 
 export function useDeleteVariant(productId: number) {

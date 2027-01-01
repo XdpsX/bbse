@@ -1,11 +1,14 @@
 package io.github.xdpsx.bbse.product.controller;
 
-import io.github.xdpsx.bbse.product.dto.request.SaveBrandRequest;
+import io.github.xdpsx.bbse.product.dto.request.CreateBrandRequest;
+import io.github.xdpsx.bbse.product.dto.request.UpdateBrandRequest;
 import io.github.xdpsx.bbse.product.dto.response.BrandResponse;
+import io.github.xdpsx.bbse.product.dto.response.PageResponse;
 import io.github.xdpsx.bbse.product.service.BrandService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.net.URI;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -28,8 +32,11 @@ public class BackofficeBrandController {
     private final BrandService brandService;
 
     @GetMapping
-    public List<BrandResponse> list() {
-        return brandService.list();
+    public PageResponse<BrandResponse> list(
+            @RequestParam(defaultValue = "") String search,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        return brandService.list(search, page, size);
     }
 
     @GetMapping("/{id}")
@@ -38,7 +45,7 @@ public class BackofficeBrandController {
     }
 
     @PostMapping
-    public ResponseEntity<BrandResponse> create(@Valid @RequestBody SaveBrandRequest request) {
+    public ResponseEntity<BrandResponse> create(@Valid @RequestBody CreateBrandRequest request) {
         BrandResponse brand = brandService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -48,7 +55,7 @@ public class BackofficeBrandController {
     }
 
     @PutMapping("/{id}")
-    public BrandResponse update(@PathVariable Long id, @Valid @RequestBody SaveBrandRequest request) {
+    public BrandResponse update(@PathVariable Long id, @Valid @RequestBody UpdateBrandRequest request) {
         return brandService.update(id, request);
     }
 

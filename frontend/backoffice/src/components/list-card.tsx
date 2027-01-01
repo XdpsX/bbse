@@ -19,6 +19,8 @@ type Props<T> = {
   emptyText: string
   /** Shown when there is nothing to list at all, for example a create button. */
   emptyAction?: ReactNode
+  /** False for a list that is always shown whole. */
+  hasPages?: boolean
   children: (items: T[]) => ReactNode
 }
 
@@ -31,6 +33,7 @@ export function ListCard<T>({
   emptyIcon,
   emptyText,
   emptyAction,
+  hasPages = true,
   children,
 }: Props<T>) {
   const { t } = useTranslation()
@@ -75,16 +78,18 @@ export function ListCard<T>({
               {emptyAction}
             </Empty>
           )}
-          <div className="border-t p-3">
-            <Pagination
-              page={params.page}
-              size={params.size}
-              totalItems={data.totalItems}
-              totalPages={data.totalPages}
-              onPageChange={params.setPage}
-              onSizeChange={params.setSize}
-            />
-          </div>
+          {hasPages && (
+            <div className="border-t p-3">
+              <Pagination
+                page={params.page}
+                size={params.size}
+                totalItems={data.totalItems}
+                totalPages={data.totalPages}
+                onPageChange={params.setPage}
+                onSizeChange={params.setSize}
+              />
+            </div>
+          )}
         </>
       )}
     </Card>

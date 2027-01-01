@@ -1,6 +1,8 @@
 import { del, get, post, put } from '@/lib/api-client'
 import type { Page } from '@/types/api'
 import type {
+  EditedProduct,
+  EditedVariant,
   NewOptionGroup,
   NewVariant,
   OptionGroup,
@@ -8,7 +10,6 @@ import type {
   ProductDetails,
   ProductSummary,
   Variant,
-  VariantDetails,
   VariantSummary,
 } from '../types/product'
 
@@ -40,7 +41,7 @@ export function createProduct(details: ProductDetails) {
   return post<Product>(BASE_PATH, details)
 }
 
-export function updateProduct(id: number, details: ProductDetails) {
+export function updateProduct(id: number, details: EditedProduct) {
   return put<Product>(`${BASE_PATH}/${id}`, details)
 }
 
@@ -76,7 +77,7 @@ export function addVariants(productId: number, variants: NewVariant[]) {
   return post<Variant[]>(`${BASE_PATH}/${productId}/variants`, { variants })
 }
 
-export function updateVariant(productId: number, variantId: number, details: VariantDetails) {
+export function updateVariant(productId: number, variantId: number, details: EditedVariant) {
   return put<Variant>(`${BASE_PATH}/${productId}/variants/${variantId}`, details)
 }
 

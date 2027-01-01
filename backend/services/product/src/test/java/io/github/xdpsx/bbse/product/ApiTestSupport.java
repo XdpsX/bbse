@@ -2,6 +2,7 @@ package io.github.xdpsx.bbse.product;
 
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -77,6 +78,17 @@ abstract class ApiTestSupport {
 
     protected ResultActions putJson(String path, String body) throws Exception {
         return mockMvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    /** Sends a form that was opened just now. */
+    protected ResultActions edit(String path, String body) throws Exception {
+        String current = mockMvc.perform(get(path)).andReturn().getResponse().getContentAsString();
+        return editFrom(JsonPath.read(current, "$.version"), path, body);
+    }
+
+    /** Sends a form that was opened when the data had this version. */
+    protected ResultActions editFrom(int version, String path, String body) throws Exception {
+        return putJson(path, "{\"version\":" + version + "," + body.substring(1));
     }
 
     protected ResultActions postJson(String path, String body) throws Exception {

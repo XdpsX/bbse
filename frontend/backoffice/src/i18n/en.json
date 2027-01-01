@@ -86,8 +86,9 @@
     "seoHint": "Leave empty to use the product name and description.",
     "editSlug": "Edit slug",
     "lockSlug": "Lock slug",
-    "regenerateSlug": "Generate the slug from the name again",
-    "classification": "Classification"
+    "resetSlug": "Generate the slug from the name again",
+    "classification": "Classification",
+    "loadLatest": "Load the latest"
   },
   "pagination": {
     "label": "Pagination",
@@ -177,13 +178,46 @@
     "parent": "Parent category",
     "parentHint": "Categories below this one move with it.",
     "top": "None (top level)",
-    "seoHint": "Leave empty to use the category name."
+    "seoHint": "Leave empty to use the category name.",
+    "addBelow": "Add subcategory",
+    "addBelowNamed": "Add a subcategory to {{name}}",
+    "expand": "Expand {{name}}",
+    "collapse": "Collapse {{name}}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "arrange": "Arrange",
+    "arranged": "Category order saved",
+    "arrangeHint": "Drag up or down to change the order, and sideways to change the parent. Nothing is saved until you press Save.",
+    "drag": "Drag {{name}}",
+    "arrangeKeys": "Press space to pick up, use the arrow keys to move, press space again to drop, or Escape to cancel.",
+    "dragStarted": "Picked up {{name}}",
+    "dragOver": "{{name}} is at the place of {{over}}",
+    "dragEnded": "Dropped {{name}}",
+    "dragCancelled": "Stopped moving {{name}}",
+    "visible": "Visible to customers",
+    "visibleHint": "Hiding it also hides the categories below it. Their products stay on sale.",
+    "parentHidden": "\"{{name}}\" is hidden, so customers do not see this category.",
+    "hidden": "Hidden",
+    "hiddenByParent": "Hidden by parent",
+    "hiddenOption": "{{path}} (hidden)"
   },
   "brands": {
     "new": "New brand",
     "empty": "No brands yet.",
     "created": "Brand created",
-    "updated": "Brand updated"
+    "updated": "Brand updated",
+    "seoHint": "The brand name is used when these are empty."
+  },
+  "select": {
+    "search": "Search…",
+    "noResult": "No results",
+    "more": "Showing {{shown}} of {{total}}. Type to find others."
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "description": "Your unsaved changes will be lost.",
+    "stay": "Stay",
+    "leave": "Leave"
   },
   "validation": {
     "NOT_BLANK": "Required",
@@ -204,6 +238,7 @@
     "NOT_FOUND": "The server does not have this feature. Check that the backend runs the latest version.",
     "VALIDATION_FAILED": "Some fields are not valid.",
     "PRODUCT_NOT_FOUND": "This product does not exist.",
+    "EDIT_CONFLICT": "This was changed elsewhere, so nothing was saved. What you typed is still here, but loading the latest version drops it.",
     "SLUG_ALREADY_EXISTS": "This slug is already in use.",
     "SKU_ALREADY_EXISTS": "A SKU is already in use.",
     "SKU_ALREADY_EXISTS_params": "Already in use: {{skus}}.",
@@ -232,6 +267,7 @@
     "LAST_OPTION_IN_GROUP": "At least one value must stay. Delete the whole option instead.",
     "LAST_VARIANT_ON_SALE": "A published product needs at least one variant. Unpublish it first.",
     "CATEGORY_CYCLE": "A category cannot go under itself or under a category below it.",
+    "CATEGORY_TREE_CHANGED": "The categories were changed elsewhere, so nothing was saved. Cancel and arrange them again.",
     "CATEGORY_HAS_CHILDREN": "This category has categories below it. Move or delete them first.",
     "CATEGORY_IN_USE": "Some products are in this category. Move them first.",
     "CATEGORY_IN_USE_params": "Products in this category: {{count}}. Move them first.",

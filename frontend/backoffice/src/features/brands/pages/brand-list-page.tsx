@@ -8,15 +8,13 @@ import { buttonVariants } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useListParams } from '@/hooks/use-list-params'
 import { formatDateTime } from '@/lib/format'
-import { paginate } from '@/lib/paginate'
 import { useBrands } from '../hooks/use-brands'
 import type { Brand } from '../types/brand'
 
 export function BrandListPage() {
   const { t } = useTranslation()
   const params = useListParams()
-  const { data, error, refetch, isFetching } = useBrands()
-  const found = data?.filter(({ name }) => name.toLowerCase().includes(params.search.toLowerCase()))
+  const query = useBrands({ search: params.search, page: params.page - 1, size: params.size })
 
   return (
     <Page
@@ -30,7 +28,7 @@ export function BrandListPage() {
     >
       <ListCard
         params={params}
-        query={{ data: found && paginate(found, params.page - 1, params.size), error, refetch, isFetching }}
+        query={query}
         searchLabel={t('list.search')}
         emptyIcon={TagIcon}
         emptyText={t('brands.empty')}
