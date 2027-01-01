@@ -31,9 +31,22 @@
         <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <checkstyle.version>14.6.0</checkstyle.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+        <sonar.organization>xdpsx</sonar.organization>
+        <sonar.projectKey>XdpsX_bbse</sonar.projectKey>
     </properties>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Only CI runs it, after verify. -->
+                <plugin>
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <!-- Runs *IT classes in verify; Surefire keeps running *Test classes. -->
             <plugin>

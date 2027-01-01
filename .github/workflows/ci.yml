@@ -14,8 +14,13 @@ jobs:
     name: Java verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # Lets SonarQube Cloud recognize this repository without a stored token
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # SonarQube Cloud needs the history to tell which code is new
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -24,6 +29,13 @@ jobs:
       - name: Build, test and check style
         working-directory: backend
         run: ./mvnw -B verify
+      - name: Sign in to SonarQube Cloud
+        if: github.event_name == 'push'
+        uses: SonarSource/sonarqube-auth-action@v1
+      - name: Analyze with SonarQube Cloud
+        if: github.event_name == 'push'
+        working-directory: backend
+        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
   backoffice-verify:
     name: Backoffice verify
@@ -39,7 +51,7 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: frontend/backoffice/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
       - run: npm run build
